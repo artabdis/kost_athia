@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login - Digital Library</title>
+    <title>Masuk — Kost Athia</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -29,6 +29,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/athia-theme.css') }}">
 </head>
 
 <body class="min-h-screen bg-cover bg-center flex items-center justify-center"

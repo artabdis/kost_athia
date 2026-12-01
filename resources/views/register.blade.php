@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Register - Digital Library</title>
+    <title>Daftar — Kost Athia</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -38,6 +38,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/athia-theme.css') }}">
 </head>
 
 <body class="bg-[#111827] flex items-center justify-center min-h-screen">
@@ -52,7 +53,7 @@
 
         <!-- Title -->
         <div class="text-center mb-6">
-            <h2 class="text-xl font-semibold text-[#E5E7EB]">Create Account</h2>
+            <h2 class="text-xl font-semibold text-[#E5E7EB]">Buat Akun</h2>
         </div>
 
         <!-- SUCCESS MESSAGE -->

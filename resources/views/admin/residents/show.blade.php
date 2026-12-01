@@ -25,6 +25,7 @@
         .button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; border-radius: 8px; background: #2563eb; color: #fff; font-size: 12px; font-weight: 700; padding: 10px 14px; }
         @media (max-width: 550px) { .row { grid-template-columns: 1fr; gap: 5px; } }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/athia-theme.css') }}">
 </head>
 <body>
     <header class="topbar"><a class="brand" href="{{ route('dashboard') }}">Kost Athia</a></header>

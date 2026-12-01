@@ -53,6 +53,7 @@
             th, td { padding: 12px; }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/athia-theme.css') }}">
 </head>
 <body>
     <header class="topbar">

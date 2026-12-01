@@ -92,6 +92,7 @@
             margin-top: 18px;
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/athia-theme.css') }}">
 </head>
 
 <body>

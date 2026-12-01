@@ -212,6 +212,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/athia-theme.css') }}">
 </head>
 
 <body>
@@ -388,6 +389,18 @@
 
                 </div>
 
+                <div class="detail">
+
+                    <span class="label">
+                        Pembayaran
+                    </span>
+
+                    <span class="value">
+                        {{ $tagihan->pembayaran?->format('d F Y') ?? '------' }}
+                    </span>
+
+                </div>
+
 
                 <div style="margin-top: 22px;">
 
@@ -491,8 +504,8 @@
                         <form action="{{ route('admin.tagihan.verify', $tagihan) }}" method="POST">
                             @csrf
 
-                            <label for="catatan">Catatan (wajib jika pembayaran ditolak)</label>
-                            <textarea id="catatan" name="catatan" maxlength="1000">{{ old('catatan') }}</textarea>
+                            {{-- <label for="catatan">Catatan (wajib jika pembayaran ditolak)</label> --}}
+                            {{-- <textarea id="catatan" name="catatan" maxlength="1000">{{ old('catatan') }}</textarea> --}}
 
                             <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
                                 <button class="button" type="submit" name="status" value="lunas">
@@ -568,7 +581,7 @@
                             type="submit"
                             class="button">
 
-                            Upload Bukti Baru
+                            Kirim Bukti Pembayaran
 
                         </button>
 

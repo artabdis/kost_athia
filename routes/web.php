@@ -39,8 +39,12 @@ Route::get('/dashboard', [AuthController::class, 'dashboard'])
     ->middleware('auth')
     ->name('dashboard');
 
-
-// AUTHENTICATED ROUTES
+// Profile
+Route::middleware('auth')->group(function () {
+    Route::get('/profil', function () {
+        return view('profil');
+    })->name('profil');
+});
 
 Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])
@@ -48,6 +52,9 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('/profile/photo', [ProfileController::class, 'destroyPhoto'])
         ->name('profile.photo.destroy');
+
+// AUTHENTICATED ROUTES
+
 
     // PEMBAYARAN AWAL
 

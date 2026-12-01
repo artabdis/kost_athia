@@ -28,6 +28,7 @@
         .button.secondary { border-color: #e2e8f0; background: #fff; color: #334155; }
         @media (max-width: 550px) { .panel { padding: 17px; } }
     </style>
+    <link rel="stylesheet" href="{{ asset('css/athia-theme.css') }}">
 </head>
 <body>
     <header class="topbar"><a class="brand" href="{{ route('dashboard') }}">Kost Athia</a></header>
