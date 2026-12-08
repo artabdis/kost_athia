@@ -91,7 +91,7 @@ class TagihanController extends Controller
             'jenis_pembayaran' => ['required', Rule::in([self::JENIS_SEWA_KAMAR])],
             'periode' => ['required', 'date_format:Y-m'],
             'nominal' => ['required', 'integer', 'min:1', 'max:2147483647'],
-            'jatuh_tempo' => ['required', 'date'],
+            'jatuh_tempo' => ['required', 'date', 'after_or_equal:today'],
         ]);
 
         $periode = Carbon::createFromFormat('Y-m', $validated['periode'])

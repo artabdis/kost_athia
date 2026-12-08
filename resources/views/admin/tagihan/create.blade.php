@@ -107,7 +107,7 @@
                     </div>
 
                     <label for="jatuh_tempo">Tanggal jatuh tempo</label>
-                    <input id="jatuh_tempo" name="jatuh_tempo" type="date" value="{{ old('jatuh_tempo') }}" required>
+                    <input id="jatuh_tempo" name="jatuh_tempo" type="date" min="{{ date('Y-m-d') }}" value="{{ old('jatuh_tempo') }}" required>
 
                     <div class="actions">
                         <button class="button" type="submit">Simpan Tagihan</button>
