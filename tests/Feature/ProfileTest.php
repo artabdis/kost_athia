@@ -28,7 +28,7 @@ class ProfileTest extends TestCase
                 'email' => 'nama-baru@example.com',
                 'foto_profil' => UploadedFile::fake()->image('new-photo.png'),
             ])
-            ->assertRedirect(route('dashboard'))
+            ->assertRedirect(route('profil'))
             ->assertSessionHas('success', 'Profil berhasil diperbarui.');
 
         $updatedUser = $user->fresh();
@@ -38,6 +38,14 @@ class ProfileTest extends TestCase
         $this->assertNotNull($updatedUser->profile_photo_path);
         Storage::disk('public')->assertExists($updatedUser->profile_photo_path);
         Storage::disk('public')->assertMissing($oldPhotoPath);
+
+        $this->app['url']->forceRootUrl('http://kost_athia.test');
+
+        $this->get(route('profil'))
+            ->assertOk()
+            ->assertSee('Nama Baru')
+            ->assertSee('nama-baru@example.com')
+            ->assertSee(asset('storage/' . $updatedUser->profile_photo_path), false);
     }
 
     public function test_user_can_remove_their_profile_photo(): void
@@ -52,7 +60,7 @@ class ProfileTest extends TestCase
 
         $this->actingAs($user)
             ->delete(route('profile.photo.destroy'))
-            ->assertRedirect(route('dashboard'))
+            ->assertRedirect(route('profil'))
             ->assertSessionHas('success', 'Foto profil berhasil dihapus.');
 
         $this->assertNull($user->fresh()->profile_photo_path);

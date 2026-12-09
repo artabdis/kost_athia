@@ -469,11 +469,6 @@
 
 <body>
 
-    @php
-        $currentUser = Auth::user();
-        $isAdmin = $currentUser->role === 'admin';
-    @endphp
-
     <div class="app-shell">
 
         <aside class="sidebar" aria-label="Navigasi profil">
@@ -587,10 +582,13 @@
 
                 <div class="panel">
                     <div class="profile-card">
-                        @if ($currentUser->profile_photo_path)
+                        @if ($currentUser->profile_photo_path &&
+                            Storage::disk('public')->exists($currentUser->profile_photo_path))
+
                             <img class="profile-photo"
-                                src="{{ Storage::disk('public')->url($currentUser->profile_photo_path) }}"
+                                src="{{ asset('storage/' . $currentUser->profile_photo_path) }}"
                                 alt="Foto profil {{ $currentUser->name }}">
+
                         @else
                             <div class="avatar" aria-hidden="true">
                                 {{ mb_strtoupper(mb_substr($currentUser->name, 0, 1)) }}

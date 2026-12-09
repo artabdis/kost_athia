@@ -41,12 +41,9 @@ Route::get('/dashboard', [AuthController::class, 'dashboard'])
 
 // Profile
 Route::middleware('auth')->group(function () {
-    Route::get('/profil', function () {
-        return view('profil');
-    })->name('profil');
-});
+    Route::get('/profil', [ProfileController::class, 'show'])
+        ->name('profil');
 
-Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])
         ->name('profile.update');
 

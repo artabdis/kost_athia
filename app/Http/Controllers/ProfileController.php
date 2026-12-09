@@ -8,9 +8,21 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use RuntimeException;
+use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
+    public function show(Request $request): View
+    {
+        $user = $request->user();
+        abort_unless($user instanceof User, 403);
+
+        return view('profil', [
+            'currentUser' => $user,
+            'isAdmin' => $user->role === 'admin',
+        ]);
+    }
+
     public function update(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -40,13 +52,12 @@ class ProfileController extends Controller
         $newPhotoPath = null;
 
         if ($request->hasFile('foto_profil')) {
-            $newPhotoPath = $request->file('foto_profil')->store('profile-photos', 'public');
+            $newPhotoPath = $request->file('foto_profil')->store('images', 'public');
 
             if ($newPhotoPath === false) {
                 throw new RuntimeException('Foto profil gagal disimpan.');
             }
         }
-
         $user->name = $validated['name'];
         $user->email = $validated['email'];
 
@@ -61,7 +72,7 @@ class ProfileController extends Controller
         }
 
         return redirect()
-            ->route('dashboard')
+            ->route('profil')
             ->with('success', 'Profil berhasil diperbarui.');
     }
 
@@ -80,7 +91,7 @@ class ProfileController extends Controller
         }
 
         return redirect()
-            ->route('dashboard')
+            ->route('profil')
             ->with('success', 'Foto profil berhasil dihapus.');
     }
 
