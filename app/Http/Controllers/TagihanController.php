@@ -240,12 +240,12 @@ class TagihanController extends Controller
             'status' => [
                 'required',
                 'in:lunas,ditolak',
-            // ],
-            // 'catatan' => [
-            //     'nullable',
-            //     'required_if:status,ditolak',
-            //     'string',
-            //     'max:1000',
+            ],
+            'catatan' => [
+                'nullable',
+                'required_if:status,ditolak',
+                'string',
+                'max:1000',
             ],
         ], [
             'catatan.required_if' => 'Alasan penolakan wajib diisi.',
@@ -262,18 +262,14 @@ class TagihanController extends Controller
                 409
             );
 
-            // $lockedTagihan->update([
-            //     'status' => $validated['status'],
-            //     'catatan' => $validated['status'] === 'ditolak'
-            //         ? $validated['catatan']
-            //         : null,
-            //     'tanggal_bayar' => $validated['status'] === 'lunas' ? now() : null,
-            // ]);
             $lockedTagihan->update([
-            'status' => $validated['status'],
-            'tanggal_bayar' => $validated['status'] === 'lunas' ? now() : null,
+                'status' => $validated['status'],
+                'catatan' => $validated['status'] === 'ditolak'
+                    ? $validated['catatan']
+                    : null,
+                'tanggal_bayar' => $validated['status'] === 'lunas' ? now() : null,
             ]);
-
+            
             if ($validated['status'] === 'lunas') {
                 $resident = User::query()
                     ->where('role', 'user')

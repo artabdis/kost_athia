@@ -920,7 +920,7 @@
                                 </div>
                             </div>
 
-                            @if ($tagihans->isEmpty())
+                           @if ($tagihans->isEmpty())
                                 <div class="empty-state">
                                     <strong>Belum ada tagihan.</strong>
                                     Tagihan penghuni yang sudah dibuat akan muncul di sini.
@@ -1000,37 +1000,31 @@
                                                         @endif
                                                     </td>
                                                     <td>
-                                                        <a class="button secondary small"
-                                                            href="{{ route('tagihan.show', $tagihan) }}">
-                                                            Detail
-                                                        </a>
-
                                                         @if ($tagihan->status === 'menunggu_verifikasi')
-                                                            <form action="{{ route('admin.tagihan.verify', $tagihan) }}"
-                                                                method="POST"
-                                                                style="display:flex; gap:6px; margin-top:7px;">
-                                                                @csrf
-                                                                <button class="button small"
-                                                                    type="submit"
-                                                                    name="status"
-                                                                    value="lunas"
-                                                                    onclick="return confirm('Verifikasi pembayaran tagihan ini?')">
-                                                                    Verifikasi
-                                                                </button>
-                                                                <button class="button danger small"
-                                                                    type="submit"
-                                                                    name="status"
-                                                                    value="ditolak"
-                                                                    onclick="return confirm('Tolak pembayaran tagihan ini?')">
+                                                            <div style="display:flex; gap:6px;">
+                                                                <form action="{{ route('admin.tagihan.verify', $tagihan) }}" method="POST">
+                                                                    @csrf
+                                                                    <input type="hidden" name="status" value="lunas">
+                                                                    <button class="button small"
+                                                                        type="submit"
+                                                                        onclick="return confirm('Verifikasi pembayaran tagihan ini?')">
+                                                                        Verifikasi
+                                                                    </button>
+                                                                </form>
+
+                                                                <button class="button danger small btn-reject"
+                                                                    type="button"
+                                                                    data-url="{{ route('admin.tagihan.verify', $tagihan) }}"
+                                                                    data-label="#{{ $tagihan->id }} - {{ $tagihan->user?->name ?? 'Penghuni' }}">
                                                                     Tolak
                                                                 </button>
-                                                            </form>
+                                                            </div>
                                                         @elseif ($tagihan->status === 'lunas')
-                                                            <br><span class="muted">Sudah lunas</span>
+                                                            <span class="muted">Sudah lunas</span>
                                                         @elseif ($tagihan->status === 'ditolak')
-                                                            <br><span class="muted">Ditolak</span>
+                                                            <span class="muted">Ditolak</span>
                                                         @else
-                                                            <br><span class="muted">Belum ada pembayaran</span>
+                                                            <span class="muted">Belum ada pembayaran</span>
                                                         @endif
                                                     </td>
                                                 </tr>
@@ -1039,6 +1033,38 @@
                                     </table>
                                 </div>
                             @endif
+
+                            <div id="rejectModal" style="display:none; position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.5); align-items:center; justify-content:center; padding:16px;">
+                                <div style="width:100%; max-width:420px; background:#fff; border-radius:10px; padding:20px;">
+                                    <h3 style="margin:0 0 4px;">Alasan Penolakan</h3>
+                                    <p id="rejectLabel" class="muted" style="margin:0 0 12px; font-size:12px;"></p>
+                                    <form id="rejectForm" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="status" value="ditolak">
+                                        <textarea name="catatan" rows="3" required placeholder="Wajib tulis alasan penolakan..." style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;"></textarea>
+                                        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+                                            <button type="button" id="batalTolak" class="button secondary small">Batal</button>
+                                            <button type="submit" class="button danger small">Kirim Penolakan</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <script>
+                                const modal = document.getElementById('rejectModal');
+                                const form = document.getElementById('rejectForm');
+                                const label = document.getElementById('rejectLabel');
+
+                                document.querySelectorAll('.btn-reject').forEach(tombol => {
+                                    tombol.onclick = function() {
+                                        form.action = this.dataset.url;
+                                        label.textContent = this.dataset.label;
+                                        modal.style.display = 'flex';
+                                    };
+                                });
+
+                                document.getElementById('batalTolak').onclick = () => modal.style.display = 'none';
+                            </script>
                         </div>
 
                         <p class="notice">
