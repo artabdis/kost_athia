@@ -392,11 +392,11 @@
                 <div class="detail">
 
                     <span class="label">
-                        Pembayaran
+                        Pembayaran Transfer BRI
                     </span>
 
                     <span class="value">
-                        {{ $tagihan->pembayaran?->format('d F Y') ?? '------' }}
+                        {{ $tagihan->pembayaran?->format('d F Y') ?? '017201147461500' }}
                     </span>
 
                 </div>

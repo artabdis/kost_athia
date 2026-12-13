@@ -113,7 +113,8 @@
                     <?php $__currentLoopData = $residents; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $resident): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                         <li class="resident-row">
                             <div class="resident-profile">
-                                <?php if($resident->profile_photo_path): ?>
+                                <?php if($resident->profile_photo_path &&
+                                    Storage::disk('public')->exists($resident->profile_photo_path)): ?>
                                     <img
                                         class="resident-avatar"
                                         src="<?php echo e(asset('storage/' . $resident->profile_photo_path)); ?>"

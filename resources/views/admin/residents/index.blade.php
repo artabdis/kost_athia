@@ -113,7 +113,8 @@
                     @foreach ($residents as $resident)
                         <li class="resident-row">
                             <div class="resident-profile">
-                                @if ($resident->profile_photo_path)
+                                @if ($resident->profile_photo_path &&
+                                    Storage::disk('public')->exists($resident->profile_photo_path))
                                     <img
                                         class="resident-avatar"
                                         src="{{ asset('storage/' . $resident->profile_photo_path) }}"

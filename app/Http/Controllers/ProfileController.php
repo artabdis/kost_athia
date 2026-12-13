@@ -52,7 +52,7 @@ class ProfileController extends Controller
         $newPhotoPath = null;
 
         if ($request->hasFile('foto_profil')) {
-            $newPhotoPath = $request->file('foto_profil')->store('images', 'public');
+            $newPhotoPath = $request->file('foto_profil')->store('profile-photos', 'public');
 
             if ($newPhotoPath === false) {
                 throw new RuntimeException('Foto profil gagal disimpan.');
