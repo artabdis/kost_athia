@@ -12,7 +12,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Inter', sans-serif; background: #ffffff; color: #1f2937; }
         a { text-decoration: none; color: inherit; }
-        
+
         .navbar {
             height: 75px; display: flex; align-items: center; justify-content: space-between;
             padding: 0 7%; border-bottom: 1px solid #eee; background: white;
@@ -105,7 +105,7 @@
             <a href="#kontak">Kontak</a>
         </div>
         <div class="nav-buttons">
-            <a href="{{ route('login') }}" class="btn-login">Masuk</a>
+            <a href="{{ route('login') }}" class="btn-login">Login</a>
         </div>
     </nav>
 

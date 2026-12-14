@@ -400,7 +400,7 @@
                 </a>
             @else
                 <a href="{{ route('login') }}" class="btn-login">
-                    Masuk
+                    login
                 </a>
             @endauth
         </div>
@@ -607,65 +607,6 @@
 
                 </div>
 
-                @foreach ($kamar->whereNotIn('kode_kamar', ['VIP', 'A01', 'B01', 'B02']) as $room)
-
-                    <div class="kamar-card">
-
-                        <div class="kamar-image-wrapper">
-
-                            @if (!empty($images[$room->kode_kamar]))
-                                <img
-                                    class="kamar-image"
-                                    src="{{ $images[$room->kode_kamar] }}"
-                                    alt="Foto {{ $room->nama }}">
-                            @else
-                                <div
-                                    class="kamar-image-placeholder"
-                                    aria-label="Foto {{ $room->nama }} belum tersedia">
-                                    {{ $room->kode_kamar }}
-                                </div>
-                            @endif
-
-                            <span
-                                class="kamar-status {{ $room->has_active_booking ? 'unavailable' : ($room->status === 'tersedia' ? '' : ($room->status === 'terisi' ? 'unavailable' : 'unconfirmed')) }}">
-
-                                {{ $room->has_active_booking ? 'Sedang dipesan' : ($roomStatusLabels[$room->status] ?? ucfirst($room->status)) }}
-
-                            </span>
-
-                        </div>
-
-                        <div class="kamar-content">
-
-                            <h3>
-                                {{ $room->nama }}
-                            </h3>
-
-                            <div class="kamar-location">
-                                📍 {{ $room->lokasi }}
-                            </div>
-
-                            <div class="kamar-bottom">
-
-                                <div class="price">
-                                    Rp{{ number_format($room->harga, 0, ',', '.') }}
-                                    <span>/bulan</span>
-                                </div>
-
-                                <a
-                                    href="{{ route('kamar.detail', $room->id) }}"
-                                    class="btn-detail">
-                                    Detail
-                                </a>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                @endforeach
-
                 <div class="kamar-content">
 
                     <h3>
@@ -693,9 +634,69 @@
 
                 </div>
 
-            </div>
+            </div> {{-- PENUTUP KARTU KAMAR B02 HARUS DI SINI --}}
 
-        </div>
+            {{-- LOOPING KAMAR TAMBAHAN (A02, DST.) DI LUAR KARTU B02 --}}
+            @foreach ($kamar->whereNotIn('kode_kamar', ['VIP', 'A01', 'B01', 'B02']) as $room)
+
+                <div class="kamar-card">
+
+                    <div class="kamar-image-wrapper">
+
+                        @if (!empty($images[$room->kode_kamar]))
+                            <img
+                                class="kamar-image"
+                                src="{{ $images[$room->kode_kamar] }}"
+                                alt="Foto {{ $room->nama }}">
+                        @else
+                            <div
+                                class="kamar-image-placeholder"
+                                aria-label="Foto {{ $room->nama }} belum tersedia">
+                                {{ $room->kode_kamar }}
+                            </div>
+                        @endif
+
+                        <span
+                            class="kamar-status {{ $room->has_active_booking ? 'unavailable' : ($room->status === 'tersedia' ? '' : ($room->status === 'terisi' ? 'unavailable' : 'unconfirmed')) }}">
+
+                            {{ $room->has_active_booking ? 'Sedang dipesan' : ($roomStatusLabels[$room->status] ?? ucfirst($room->status)) }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="kamar-content">
+
+                        <h3>
+                            {{ $room->nama }}
+                        </h3>
+
+                        <div class="kamar-location">
+                            📍 {{ $room->lokasi }}
+                        </div>
+
+                        <div class="kamar-bottom">
+
+                            <div class="price">
+                                Rp{{ number_format($room->harga, 0, ',', '.') }}
+                                <span>/bulan</span>
+                            </div>
+
+                            <a
+                                href="{{ route('kamar.detail', $room->id) }}"
+                                class="btn-detail">
+                                Detail
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            @endforeach
+
+        </div> {{-- PENUTUP .kamar-grid --}}
 
     </section>
 

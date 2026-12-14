@@ -614,7 +614,7 @@
 
                     <div class="success">
 
-                        Tagihan ini sudah lunas.
+                        Tagihan ini sudah lunas. penghuni bisa langsung datang ke kost untuk mengambil kunci kamar yang sudah dipesan.
 
                     </div>
 
