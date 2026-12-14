@@ -6,6 +6,7 @@ use App\Models\Keluhan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class KeluhanController extends Controller
 {
@@ -35,7 +36,7 @@ class KeluhanController extends Controller
             ],
 
             'foto' => [
-                'required',
+                'nullable',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
                 'max:5120',
@@ -84,6 +85,14 @@ class KeluhanController extends Controller
     {
         abort_unless(Auth::user()->role === 'admin', 403);
 
+        if ($keluhan->status === 'selesai') {
+            return redirect()
+                ->route('admin.keluhan.index')
+                ->withErrors([
+                    'status' => 'Keluhan yang sudah selesai tidak dapat diubah kembali.',
+                ]);
+        }
+
         $validated = $request->validate([
             'status' => [
                 'required',
@@ -97,10 +106,30 @@ class KeluhanController extends Controller
             ],
         ]);
 
-        $keluhan->update([
-            'status' => $validated['status'],
-            'tanggapan' => $validated['tanggapan'] ?? null,
-        ]);
+        $updated = DB::transaction(function () use ($keluhan, $validated): bool {
+            $lockedKeluhan = Keluhan::query()
+                ->lockForUpdate()
+                ->findOrFail($keluhan->id);
+
+            if ($lockedKeluhan->status === 'selesai') {
+                return false;
+            }
+
+            $lockedKeluhan->update([
+                'status' => $validated['status'],
+                'tanggapan' => $validated['tanggapan'] ?? null,
+            ]);
+
+            return true;
+        });
+
+        if (! $updated) {
+            return redirect()
+                ->route('admin.keluhan.index')
+                ->withErrors([
+                    'status' => 'Keluhan yang sudah selesai tidak dapat diubah kembali.',
+                ]);
+        }
 
         return redirect()
             ->route('admin.keluhan.index')

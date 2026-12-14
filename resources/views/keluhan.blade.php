@@ -359,7 +359,7 @@
         @endif
 
 
-        {{-- BAGIAN PENGHUN --}}
+        {{-- BAGIAN PENGHUNI --}}
 
         @if (Auth::user()->role === 'user')
 
@@ -496,7 +496,7 @@
             </div>
 
 
-        {{--BAGIAN ADMIN--}}
+        {{-- BAGIAN ADMIN --}}
 
         @elseif (Auth::user()->role === 'admin')
 
@@ -570,63 +570,85 @@
 
                         <div class="admin-form">
 
-                            <form
-                                action="{{ route('admin.keluhan.update', $keluhan) }}"
-                                method="POST">
+                            @if ($keluhan->status === 'selesai')
 
-                                @csrf
-                                @method('PUT')
+                                @if ($keluhan->tanggapan)
+                                    <div class="response" style="margin-top: 0;">
+                                        <strong>
+                                            Tanggapan Admin (Keluhan Sudah Selesai)
+                                        </strong>
 
+                                        <p>
+                                            {{ $keluhan->tanggapan }}
+                                        </p>
+                                    </div>
+                                @else
+                                    <p class="date">
+                                        Keluhan ini telah ditandai selesai dan statusnya tidak dapat diubah kembali.
+                                    </p>
+                                @endif
 
-                                <div class="form-group">
+                            @else
 
-                                    <label class="form-label">
-                                        Status Keluhan
-                                    </label>
+                                <form
+                                    action="{{ route('admin.keluhan.update', $keluhan) }}"
+                                    method="POST">
 
-                                    <select name="status" required>
-
-                                        <option
-                                            value="menunggu"
-                                            {{ $keluhan->status === 'menunggu' ? 'selected' : '' }}>
-                                            Menunggu
-                                        </option>
-
-                                        <option
-                                            value="diproses"
-                                            {{ $keluhan->status === 'diproses' ? 'selected' : '' }}>
-                                            Diproses
-                                        </option>
-
-                                        <option
-                                            value="selesai"
-                                            {{ $keluhan->status === 'selesai' ? 'selected' : '' }}>
-                                            Selesai
-                                        </option>
-
-                                    </select>
-
-                                </div>
+                                    @csrf
+                                    @method('PUT')
 
 
-                                <div class="form-group">
+                                    <div class="form-group">
 
-                                    <label class="form-label">
-                                        Tanggapan Admin
-                                    </label>
+                                        <label class="form-label">
+                                            Status Keluhan
+                                        </label>
 
-                                    <textarea
-                                        name="tanggapan"
-                                        placeholder="Tuliskan tanggapan untuk penghuni...">{{ old('tanggapan', $keluhan->tanggapan) }}</textarea>
+                                        <select name="status" required>
 
-                                </div>
+                                            <option
+                                                value="menunggu"
+                                                {{ $keluhan->status === 'menunggu' ? 'selected' : '' }}>
+                                                Menunggu
+                                            </option>
+
+                                            <option
+                                                value="diproses"
+                                                {{ $keluhan->status === 'diproses' ? 'selected' : '' }}>
+                                                Diproses
+                                            </option>
+
+                                            <option
+                                                value="selesai"
+                                                {{ $keluhan->status === 'selesai' ? 'selected' : '' }}>
+                                                Selesai
+                                            </option>
+
+                                        </select>
+
+                                    </div>
 
 
-                                <button type="submit" class="button">
-                                    Simpan Perubahan
-                                </button>
+                                    <div class="form-group">
 
-                            </form>
+                                        <label class="form-label">
+                                            Tanggapan Admin
+                                        </label>
+
+                                        <textarea
+                                            name="tanggapan"
+                                            placeholder="Tuliskan tanggapan untuk penghuni...">{{ old('tanggapan', $keluhan->tanggapan) }}</textarea>
+
+                                    </div>
+
+
+                                    <button type="submit" class="button">
+                                        Simpan Perubahan
+                                    </button>
+
+                                </form>
+
+                            @endif
 
                         </div>
 
