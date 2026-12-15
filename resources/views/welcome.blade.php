@@ -51,6 +51,33 @@
         .section-header p { color: #6b7280; }
         .view-all { color: #2563eb; font-weight: 600; font-size: 14px; }
 
+        /* ROOM CARDS */
+        .room-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .room-card {
+            background: white; border: 1px solid #e5e7eb; border-radius: 16px;
+            overflow: hidden; transition: 0.2s; display: flex; flex-direction: column;
+        }
+        .room-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+        .room-thumb { width: 100%; height: 210px; object-fit: cover; display: block; background: #f3f4f6; }
+        .room-body { padding: 20px; display: flex; flex-direction: column; flex: 1; }
+        .room-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .room-code { font-size: 12px; font-weight: 700; color: #2563eb; }
+        .room-badge {
+            font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+            background: #dcfce7; color: #166534;
+        }
+        .room-badge.terisi { background: #fee2e2; color: #991b1b; }
+        .room-badge.belum_dikonfirmasi { background: #fef3c7; color: #92400e; }
+        .room-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; color: #111827; }
+        .room-loc { font-size: 13px; color: #6b7280; margin-bottom: 16px; }
+        .room-footer {
+            margin-top: auto; padding-top: 14px; border-top: 1px solid #f3f4f6;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .room-price { font-size: 16px; font-weight: 800; color: #111827; }
+        .room-price span { font-size: 12px; font-weight: 500; color: #6b7280; }
+        .room-link { font-size: 13px; font-weight: 600; color: #2563eb; }
+
         .features { background: #f9fafb; }
         .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
         .feature { background: white; padding: 25px; border-radius: 12px; border: 1px solid #eee; }
@@ -78,6 +105,7 @@
             .hero-content, .hero-image { width: 100%; }
             .hero h1 { font-size: 40px; }
             .hero-image img { width: 100%; }
+            .room-grid { grid-template-columns: 1fr 1fr; }
             .feature-grid { grid-template-columns: 1fr 1fr; }
         }
         @media (max-width: 600px) {
@@ -85,6 +113,7 @@
             .hero, .section { padding-left: 5%; padding-right: 5%; }
             .hero h1 { font-size: 34px; }
             .hero-buttons { flex-direction: column; }
+            .room-grid { grid-template-columns: 1fr; }
             .feature-grid { grid-template-columns: 1fr; }
             .cta { margin-left: 5%; margin-right: 5%; padding: 40px 20px; }
             .footer-content { flex-direction: column; gap: 20px; }
@@ -129,6 +158,56 @@
         </div>
     </section>
 
+    <!-- PILIHAN KAMAR -->
+    @php
+        $landingRooms = \App\Models\Room::query()->orderBy('kode_kamar')->take(6)->get();
+    @endphp
+
+    @if ($landingRooms->isNotEmpty())
+        <section class="section" id="kamar">
+            <div class="section-header">
+                <div>
+                    <h2>Pilihan Kamar</h2>
+                    <p>Beberapa kamar yang tersedia di Kost Athia.</p>
+                </div>
+                <a href="{{ url('/kamar') }}" class="view-all">Lihat Semua Kamar &rarr;</a>
+            </div>
+
+            <div class="room-grid">
+                @foreach ($landingRooms as $room)
+                    <div class="room-card">
+                        <img
+                            class="room-thumb"
+                            src="{{ $room->foto ? asset('storage/' . $room->foto) : 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80' }}"
+                            alt="{{ $room->nama }}"
+                        >
+                        <div class="room-body">
+                            <div class="room-top">
+                                <span class="room-code">{{ $room->kode_kamar }}</span>
+                                <span class="room-badge {{ $room->status }}">
+                                    @if ($room->status === 'tersedia')
+                                        Tersedia
+                                    @elseif ($room->status === 'terisi')
+                                        Terisi
+                                    @else
+                                        Belum dikonfirmasi
+                                    @endif
+                                </span>
+                            </div>
+                            <h3 class="room-title">{{ $room->nama }}</h3>
+                            <p class="room-loc">{{ $room->lokasi }}</p>
+                            <div class="room-footer">
+                                <div class="room-price">
+                                    Rp {{ number_format($room->harga, 0, ',', '.') }} <span>/bulan</span>
+                                </div>
+                                <a href="{{ url('/kamar') }}" class="room-link">Detail &rarr;</a>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     <!-- FEATURES -->
     <section class="section features" id="fasilitas">

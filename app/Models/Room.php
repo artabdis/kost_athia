@@ -13,6 +13,7 @@ class Room extends Model
         'lokasi',
         'harga',
         'status',
+        'foto',
     ];
 
     public function bookings(): HasMany

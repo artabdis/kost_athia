@@ -409,12 +409,14 @@
 
     @php
         $vipRoom = $kamar->firstWhere('kode_kamar', 'VIP');
+        $roomA01 = $kamar->firstWhere('kode_kamar', 'A01');
+        $roomB01 = $kamar->firstWhere('kode_kamar', 'B01');
+        $roomB02 = $kamar->firstWhere('kode_kamar', 'B02');
 
         $roomStatusLabels = [
             'tersedia' => 'Tersedia',
             'terisi' => 'Terisi',
             'belum_dikonfirmasi' => 'Belum dikonfirmasi',
-            'sedang_dipesan' => 'Sedang dipesan',
         ];
     @endphp
 
@@ -453,7 +455,7 @@
 
         <div class="hero-image">
             <img
-                src="{{ $images['VIP'] ?? asset('images/vip.jpg') }}"
+                src="{{ $vipRoom?->foto ? asset('storage/' . $vipRoom->foto) : ($images['VIP'] ?? asset('images/vip.jpg')) }}"
                 alt="Kamar VIP">
         </div>
 
@@ -485,17 +487,13 @@
 
                     <img
                         class="kamar-image"
-                        src="{{ $images['A01'] ?? asset('images/km1.jpg') }}"
+                        src="{{ $roomA01?->foto ? asset('storage/' . $roomA01->foto) : ($images['A01'] ?? asset('images/km1.jpg')) }}"
                         alt="Kamar A01">
 
-                    @php
-                        $roomA01 = $kamar->firstWhere('kode_kamar', 'A01');
-                    @endphp
-
                     <span
-                        class="kamar-status {{ $roomA01?->has_active_booking ? 'unavailable' : ($roomA01?->status === 'tersedia' ? '' : ($roomA01?->status === 'terisi' ? 'unavailable' : 'unconfirmed')) }}">
+                        class="kamar-status {{ $roomA01?->status === 'tersedia' ? '' : ($roomA01?->status === 'terisi' ? 'unavailable' : 'unconfirmed') }}">
 
-                        {{ $roomA01?->has_active_booking ? 'Sedang dipesan' : ($roomStatusLabels[$roomA01?->status] ?? 'Full') }}
+                        {{ $roomStatusLabels[$roomA01?->status] ?? 'Belum dikonfirmasi' }}
 
                     </span>
 
@@ -538,17 +536,13 @@
 
                     <img
                         class="kamar-image"
-                        src="{{ $images['B01'] ?? asset('images/tipe b.jpg') }}"
+                        src="{{ $roomB01?->foto ? asset('storage/' . $roomB01->foto) : ($images['B01'] ?? asset('images/tipe b.jpg')) }}"
                         alt="Kamar B01">
 
-                    @php
-                        $roomB01 = $kamar->firstWhere('kode_kamar', 'B01');
-                    @endphp
-
                     <span
-                        class="kamar-status {{ $roomB01?->has_active_booking ? 'unavailable' : ($roomB01?->status === 'tersedia' ? '' : ($roomB01?->status === 'terisi' ? 'unavailable' : 'unconfirmed')) }}">
+                        class="kamar-status {{ $roomB01?->status === 'tersedia' ? '' : ($roomB01?->status === 'terisi' ? 'unavailable' : 'unconfirmed') }}">
 
-                        {{ $roomB01?->has_active_booking ? 'Sedang dipesan' : ($roomStatusLabels[$roomB01?->status] ?? 'Status belum tersedia') }}
+                        {{ $roomStatusLabels[$roomB01?->status] ?? 'Belum dikonfirmasi' }}
 
                     </span>
 
@@ -591,17 +585,13 @@
 
                     <img
                         class="kamar-image"
-                        src="{{ $images['B02'] ?? asset('images/tipe b.jpg') }}"
+                        src="{{ $roomB02?->foto ? asset('storage/' . $roomB02->foto) : ($images['B02'] ?? asset('images/tipe b.jpg')) }}"
                         alt="Kamar B02">
 
-                    @php
-                        $roomB02 = $kamar->firstWhere('kode_kamar', 'B02');
-                    @endphp
-
                     <span
-                        class="kamar-status {{ $roomB02?->has_active_booking ? 'unavailable' : ($roomB02?->status === 'tersedia' ? '' : ($roomB02?->status === 'terisi' ? 'unavailable' : 'unconfirmed')) }}">
+                        class="kamar-status {{ $roomB02?->status === 'tersedia' ? '' : ($roomB02?->status === 'terisi' ? 'unavailable' : 'unconfirmed') }}">
 
-                        {{ $roomB02?->has_active_booking ? 'Sedang dipesan' : ($roomStatusLabels[$roomB02?->status] ?? 'Status belum tersedia') }}
+                        {{ $roomStatusLabels[$roomB02?->status] ?? 'Belum dikonfirmasi' }}
 
                     </span>
 
@@ -634,16 +624,21 @@
 
                 </div>
 
-            </div> {{-- PENUTUP KARTU KAMAR B02 HARUS DI SINI --}}
+            </div>
 
-            {{-- LOOPING KAMAR TAMBAHAN (A02, DST.) DI LUAR KARTU B02 --}}
+            {{-- LOOPING KAMAR TAMBAHAN (A02, DST.) --}}
             @foreach ($kamar->whereNotIn('kode_kamar', ['VIP', 'A01', 'B01', 'B02']) as $room)
 
                 <div class="kamar-card">
 
                     <div class="kamar-image-wrapper">
 
-                        @if (!empty($images[$room->kode_kamar]))
+                        @if ($room->foto)
+                            <img
+                                class="kamar-image"
+                                src="{{ asset('storage/' . $room->foto) }}"
+                                alt="Foto {{ $room->nama }}">
+                        @elseif (!empty($images[$room->kode_kamar]))
                             <img
                                 class="kamar-image"
                                 src="{{ $images[$room->kode_kamar] }}"
@@ -657,9 +652,9 @@
                         @endif
 
                         <span
-                            class="kamar-status {{ $room->has_active_booking ? 'unavailable' : ($room->status === 'tersedia' ? '' : ($room->status === 'terisi' ? 'unavailable' : 'unconfirmed')) }}">
+                            class="kamar-status {{ $room->status === 'tersedia' ? '' : ($room->status === 'terisi' ? 'unavailable' : 'unconfirmed') }}">
 
-                            {{ $room->has_active_booking ? 'Sedang dipesan' : ($roomStatusLabels[$room->status] ?? ucfirst($room->status)) }}
+                            {{ $roomStatusLabels[$room->status] ?? ucfirst($room->status) }}
 
                         </span>
 
@@ -696,7 +691,7 @@
 
             @endforeach
 
-        </div> {{-- PENUTUP .kamar-grid --}}
+        </div>
 
     </section>
 

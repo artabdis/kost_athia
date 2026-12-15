@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Room;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -30,7 +31,13 @@ class RoomManagementController extends Controller
     {
         $this->authorizeAdmin($request);
 
-        Room::create($this->validatedRoom($request));
+        $data = $this->validatedRoom($request);
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $request->file('foto')->store('room-fotos', 'public');
+        }
+
+        Room::create($data);
 
         return redirect()
             ->route('admin.rooms.index')
@@ -48,7 +55,17 @@ class RoomManagementController extends Controller
     {
         $this->authorizeAdmin($request);
 
-        $room->update($this->validatedRoom($request, $room));
+        $data = $this->validatedRoom($request, $room);
+
+        if ($request->hasFile('foto')) {
+            if ($room->foto && Storage::disk('public')->exists($room->foto)) {
+                Storage::disk('public')->delete($room->foto);
+            }
+
+            $data['foto'] = $request->file('foto')->store('room-fotos', 'public');
+        }
+
+        $room->update($data);
 
         return redirect()
             ->route('admin.rooms.index')
@@ -71,6 +88,10 @@ class RoomManagementController extends Controller
                 ->with('error', 'Kamar tidak dapat dihapus karena masih memiliki data booking. Hapus atau selesaikan booking sesuai aturan bisnis terlebih dahulu.');
         }
 
+        if ($room->foto && Storage::disk('public')->exists($room->foto)) {
+            Storage::disk('public')->delete($room->foto);
+        }
+
         $room->delete();
 
         return redirect()
@@ -83,9 +104,6 @@ class RoomManagementController extends Controller
         abort_unless($request->user()?->role === 'admin', 403);
     }
 
-    /**
-     * @return array{kode_kamar: string, nama: string, lokasi: string, harga: int, status: string}
-     */
     private function validatedRoom(Request $request, ?Room $room = null): array
     {
         $codeRules = [
@@ -105,6 +123,17 @@ class RoomManagementController extends Controller
             'lokasi' => ['required', 'string', 'max:255'],
             'harga' => ['required', 'integer', 'min:0'],
             'status' => ['required', Rule::in(['tersedia', 'terisi', 'belum_dikonfirmasi'])],
+            'foto' => [
+                $room?->exists ? 'nullable' : 'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
+        ], [
+            'foto.required' => 'Foto kamar wajib diunggah saat menambahkan kamar baru.',
+            'foto.image' => 'File harus berupa gambar.',
+            'foto.mimes' => 'Foto harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'foto.max' => 'Ukuran foto maksimal 5 MB.',
         ]);
     }
 }
