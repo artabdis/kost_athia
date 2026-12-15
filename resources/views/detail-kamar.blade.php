@@ -120,9 +120,7 @@
     <main class="container">
         <a href="{{ route('kamar') }}" class="back-link">&larr; Kembali ke daftar kamar</a>
         @php
-            $status = $bookingEnabled
-                ? $kamar->status
-                : ($kamar->status === 'tersedia' ? 'sedang_dipesan' : $kamar->status);
+            $status = $roomStatus;
             $statusLabels = [
                 'tersedia' => 'Tersedia',
                 'terisi' => 'Terisi',
@@ -188,7 +186,7 @@
                     @endauth
                 @elseif ($status === 'terisi')
                     <button type="button" class="btn-booking btn-disabled" disabled>Kamar Sudah Terisi</button>
-                @elseif ($kamar->status === 'tersedia')
+                @elseif ($status === 'sedang_dipesan')
                     <button type="button" class="btn-booking btn-disabled" disabled>Kamar Sedang Dipesan</button>
                 @endif
             </div>

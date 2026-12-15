@@ -712,6 +712,7 @@
         $roomStatusLabels = [
             'tersedia' => 'Tersedia',
             'terisi' => 'Terisi',
+            'sedang_dipesan' => 'Sedang dipesan',
             'belum_dikonfirmasi' => 'Belum dikonfirmasi',
         ];
     @endphp
@@ -1067,11 +1068,11 @@
                             </script>
                         </div>
 
-                        <p class="notice">
+                        <!-- <p class="notice">
                             Pembayaran awal dan tagihan sewa merupakan dua data yang berbeda.
                             Pembayaran awal tetap menggunakan sistem verifikasi bukti pembayaran,
                             sedangkan tagihan digunakan untuk mencatat pembayaran sewa penghuni.
-                        </p>
+                        </p> -->
                     </section>
 
                     <section class="section" id="rooms">
@@ -1106,18 +1107,19 @@
                                         <tbody>
                                             @foreach ($rooms as $room)
                                                 <tr>
+                                                    @php($roomStatus = $room->displayStatus())
                                                     <td><strong>{{ $room->kode_kamar }}</strong></td>
                                                     <td>{{ $room->nama }}</td>
                                                     <td>{{ $room->lokasi }}</td>
                                                     <td>Rp {{ number_format($room->harga, 0, ',', '.') }}</td>
                                                     <td>
                                                         <span class="badge
-                                                            {{ $room->status === 'tersedia'
+                                                            {{ $roomStatus === 'tersedia'
                                                                 ? 'available'
-                                                                : ($room->status === 'terisi'
+                                                                : ($roomStatus === 'terisi'
                                                                     ? 'occupied'
                                                                     : 'neutral') }}">
-                                                            {{ $roomStatusLabels[$room->status] ?? ucfirst($room->status) }}
+                                                            {{ $roomStatusLabels[$roomStatus] ?? ucfirst($roomStatus) }}
                                                         </span>
                                                     </td>
                                                 </tr>

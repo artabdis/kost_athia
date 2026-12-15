@@ -38,6 +38,7 @@
         .badge { display: inline-flex; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 10px; font-weight: 700; padding: 6px 9px; }
         .badge.available { background: #f0fdf4; color: #15803d; }
         .badge.occupied { background: #fef2f2; color: #b91c1c; }
+        .badge.reserved { background: #fffbeb; color: #92400e; }
         .row-actions { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
         .row-actions form { margin: 0; }
         .empty { padding: 36px 20px; color: #64748b; line-height: 1.6; text-align: center; }
@@ -90,6 +91,7 @@
             $roomStatusLabels = [
                 'tersedia' => 'Tersedia',
                 'terisi' => 'Terisi',
+                'sedang_dipesan' => 'Sedang dipesan',
                 'belum_dikonfirmasi' => 'Belum dikonfirmasi',
             ];
         @endphp
@@ -114,7 +116,7 @@
                                     <td>{{ $room->nama }}</td>
                                     <td>{{ $room->lokasi }}</td>
                                     <td>Rp{{ number_format($room->harga, 0, ',', '.') }}</td>
-                                    <td><span class="badge {{ $room->status === 'tersedia' ? 'available' : ($room->status === 'terisi' ? 'occupied' : '') }}">{{ $roomStatusLabels[$room->status] ?? ucfirst($room->status) }}</span></td>
+                                    <td><span class="badge {{ $room->displayStatus() === 'tersedia' ? 'available' : ($room->displayStatus() === 'terisi' ? 'occupied' : ($room->displayStatus() === 'sedang_dipesan' ? 'reserved' : '')) }}">{{ $roomStatusLabels[$room->displayStatus()] ?? ucfirst($room->displayStatus()) }}</span></td>
                                     <td>{{ $room->bookings_count }}</td>
                                     <td>
                                         <div class="row-actions">

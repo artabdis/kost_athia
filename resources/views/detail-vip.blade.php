@@ -393,9 +393,13 @@
 
             <!-- SISI KIRI: GAMBAR & STATUS -->
             @php
-                $vipStatus = $bookingEnabled
-                    ? ($room?->status ?? 'belum tersedia')
-                    : ($room?->status === 'tersedia' ? 'sedang dipesan' : ($room?->status ?? 'belum tersedia'));
+                $vipStatus = $roomStatus ?? 'belum tersedia';
+                $vipStatusLabels = [
+                    'tersedia' => 'Tersedia',
+                    'terisi' => 'Terisi',
+                    'sedang_dipesan' => 'Sedang dipesan',
+                    'belum_dikonfirmasi' => 'Belum dikonfirmasi',
+                ];
             @endphp
 
             <div class="detail-image-box">
@@ -407,8 +411,8 @@
                     alt="Kamar VIP Kost Athia"
                 >
 
-                <span class="room-status {{ $vipStatus === 'tersedia' ? '' : 'unavailable' }}">
-                    ● {{ ucfirst($vipStatus) }}
+                <span class="room-status {{ $vipStatus === 'tersedia' ? '' : ($vipStatus === 'sedang_dipesan' ? '' : 'unavailable') }}">
+                    ● {{ $vipStatusLabels[$vipStatus] ?? ucfirst($vipStatus) }}
                 </span>
 
             </div>

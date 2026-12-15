@@ -70,6 +70,10 @@ class RoomBookingTest extends TestCase
         $this->get(route('kamar.detail', $room->id))
             ->assertOk()
             ->assertSee('Kamar Sedang Dipesan');
+
+        $this->get(route('kamar'))
+            ->assertOk()
+            ->assertSee('Sedang dipesan');
     }
 
     public function test_repeating_the_same_users_booking_does_not_create_a_duplicate(): void
@@ -175,6 +179,37 @@ class RoomBookingTest extends TestCase
             ->assertForbidden();
 
         $this->assertDatabaseCount('bookings', 0);
+    }
+
+    public function test_admin_approval_marks_a_booked_room_occupied(): void
+    {
+        $admin = User::factory()->create();
+        $admin->forceFill(['role' => 'admin'])->save();
+        $resident = User::factory()->create(['role' => 'user']);
+        $resident->forceFill([
+            'payment_status' => 'submitted',
+            'payment_proof' => 'payment-proofs/initial.png',
+        ])->save();
+        $room = $this->makeRoom();
+        Booking::create([
+            'user_id' => $resident->id,
+            'room_id' => $room->id,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.payment.verify', $resident), ['status' => 'approved'])
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertSame('terisi', $room->fresh()->status);
+        $this->assertDatabaseHas('bookings', [
+            'user_id' => $resident->id,
+            'room_id' => $room->id,
+            'status' => 'approved',
+        ]);
+        $this->get(route('kamar.detail', $room->id))
+            ->assertOk()
+            ->assertSee('● Terisi');
     }
 
     public function test_admin_dashboard_does_not_show_a_separate_booking_list(): void

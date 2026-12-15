@@ -222,6 +222,7 @@ class TagihanTest extends TestCase
             'status' => 'menunggu_verifikasi',
             'bukti_pembayaran' => 'tagihan-proofs/rejected.png',
         ]);
+        $room->update(['status' => 'tersedia']);
         Storage::disk('local')->put($approvedBill->bukti_pembayaran, 'proof');
         Storage::disk('local')->put($rejectedBill->bukti_pembayaran, 'proof');
         $resident->forceFill(['payment_status' => 'pending'])->save();
@@ -245,6 +246,13 @@ class TagihanTest extends TestCase
             'room_id' => $room->id,
             'status' => 'approved',
         ]);
+        $this->assertSame('terisi', $room->fresh()->status);
+        $this->get(route('kamar.detail', $room->id))
+            ->assertOk()
+            ->assertSee('● Terisi');
+        $this->get(route('kamar'))
+            ->assertOk()
+            ->assertSee('Terisi');
         $this->assertNotNull($approvedBill->fresh()->tanggal_bayar);
         $this->assertDatabaseHas('tagihans', [
             'id' => $rejectedBill->id,

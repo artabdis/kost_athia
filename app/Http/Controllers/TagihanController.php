@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Booking;
+use App\Models\Room;
 use App\Models\Tagihan;
 use App\Models\User;
 use Illuminate\Database\Query\Builder as QueryBuilder;
@@ -285,6 +286,11 @@ class TagihanController extends Controller
                     ->lockForUpdate()
                     ->get()
                     ->each(fn (Booking $booking) => $booking->update(['status' => 'approved']));
+
+                Room::query()
+                    ->lockForUpdate()
+                    ->findOrFail($lockedTagihan->room_id)
+                    ->update(['status' => 'terisi']);
             }
         });
 

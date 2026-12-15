@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Booking;
+use App\Models\Room;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -112,6 +114,22 @@ class PaymentController extends Controller
                     ? ($validated['note'] ?? null)
                     : null,
             ])->save();
+
+            if ($validated['status'] === 'approved') {
+                $bookings = Booking::query()
+                    ->where('user_id', $lockedUser->id)
+                    ->active()
+                    ->lockForUpdate()
+                    ->get();
+
+                foreach ($bookings as $booking) {
+                    $booking->update(['status' => 'approved']);
+                    Room::query()
+                        ->lockForUpdate()
+                        ->findOrFail($booking->room_id)
+                        ->update(['status' => 'terisi']);
+                }
+            }
         });
 
         return redirect()

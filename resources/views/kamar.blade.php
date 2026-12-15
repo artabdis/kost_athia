@@ -234,6 +234,11 @@
             color: #92400e;
         }
 
+        .kamar-status.reserved {
+            background: rgba(255, 251, 235, 0.95);
+            color: #92400e;
+        }
+
         .kamar-content {
             padding: 24px;
             display: flex;
@@ -416,6 +421,7 @@
         $roomStatusLabels = [
             'tersedia' => 'Tersedia',
             'terisi' => 'Terisi',
+            'sedang_dipesan' => 'Sedang dipesan',
             'belum_dikonfirmasi' => 'Belum dikonfirmasi',
         ];
     @endphp
@@ -491,9 +497,9 @@
                         alt="Kamar A01">
 
                     <span
-                        class="kamar-status {{ $roomA01?->status === 'tersedia' ? '' : ($roomA01?->status === 'terisi' ? 'unavailable' : 'unconfirmed') }}">
+                        class="kamar-status {{ $roomA01?->displayStatus() === 'tersedia' ? '' : ($roomA01?->displayStatus() === 'terisi' ? 'unavailable' : ($roomA01?->displayStatus() === 'sedang_dipesan' ? 'reserved' : 'unconfirmed')) }}">
 
-                        {{ $roomStatusLabels[$roomA01?->status] ?? 'Belum dikonfirmasi' }}
+                        {{ $roomStatusLabels[$roomA01?->displayStatus()] ?? 'Belum dikonfirmasi' }}
 
                     </span>
 
@@ -540,9 +546,9 @@
                         alt="Kamar B01">
 
                     <span
-                        class="kamar-status {{ $roomB01?->status === 'tersedia' ? '' : ($roomB01?->status === 'terisi' ? 'unavailable' : 'unconfirmed') }}">
+                        class="kamar-status {{ $roomB01?->displayStatus() === 'tersedia' ? '' : ($roomB01?->displayStatus() === 'terisi' ? 'unavailable' : ($roomB01?->displayStatus() === 'sedang_dipesan' ? 'reserved' : 'unconfirmed')) }}">
 
-                        {{ $roomStatusLabels[$roomB01?->status] ?? 'Belum dikonfirmasi' }}
+                        {{ $roomStatusLabels[$roomB01?->displayStatus()] ?? 'Belum dikonfirmasi' }}
 
                     </span>
 
@@ -589,9 +595,9 @@
                         alt="Kamar B02">
 
                     <span
-                        class="kamar-status {{ $roomB02?->status === 'tersedia' ? '' : ($roomB02?->status === 'terisi' ? 'unavailable' : 'unconfirmed') }}">
+                        class="kamar-status {{ $roomB02?->displayStatus() === 'tersedia' ? '' : ($roomB02?->displayStatus() === 'terisi' ? 'unavailable' : ($roomB02?->displayStatus() === 'sedang_dipesan' ? 'reserved' : 'unconfirmed')) }}">
 
-                        {{ $roomStatusLabels[$roomB02?->status] ?? 'Belum dikonfirmasi' }}
+                        {{ $roomStatusLabels[$roomB02?->displayStatus()] ?? 'Belum dikonfirmasi' }}
 
                     </span>
 
@@ -652,9 +658,9 @@
                         @endif
 
                         <span
-                            class="kamar-status {{ $room->status === 'tersedia' ? '' : ($room->status === 'terisi' ? 'unavailable' : 'unconfirmed') }}">
+                            class="kamar-status {{ $room->displayStatus() === 'tersedia' ? '' : ($room->displayStatus() === 'terisi' ? 'unavailable' : ($room->displayStatus() === 'sedang_dipesan' ? 'reserved' : 'unconfirmed')) }}">
 
-                            {{ $roomStatusLabels[$room->status] ?? ucfirst($room->status) }}
+                            {{ $roomStatusLabels[$room->displayStatus()] ?? ucfirst($room->displayStatus()) }}
 
                         </span>
 

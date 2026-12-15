@@ -157,6 +157,7 @@ class AuthController extends Controller
                     ->get(),
 
                 'rooms' => Room::query()
+                    ->with('activeBookings:id,room_id,status')
                     ->orderBy('kode_kamar')
                     ->get(),
 

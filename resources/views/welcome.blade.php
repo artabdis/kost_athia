@@ -134,7 +134,7 @@
             <a href="#kontak">Kontak</a>
         </div>
         <div class="nav-buttons">
-            <a href="{{ route('login') }}" class="btn-login">Login</a>
+            <a href="{{ route('login') }}" class="btn-login">Masuk</a>
         </div>
     </nav>
 
@@ -157,57 +157,6 @@
             <img src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80" alt="Kamar Kost">
         </div>
     </section>
-
-    <!-- PILIHAN KAMAR -->
-    @php
-        $landingRooms = \App\Models\Room::query()->orderBy('kode_kamar')->take(6)->get();
-    @endphp
-
-    @if ($landingRooms->isNotEmpty())
-        <section class="section" id="kamar">
-            <div class="section-header">
-                <div>
-                    <h2>Pilihan Kamar</h2>
-                    <p>Beberapa kamar yang tersedia di Kost Athia.</p>
-                </div>
-                <a href="{{ url('/kamar') }}" class="view-all">Lihat Semua Kamar &rarr;</a>
-            </div>
-
-            <div class="room-grid">
-                @foreach ($landingRooms as $room)
-                    <div class="room-card">
-                        <img
-                            class="room-thumb"
-                            src="{{ $room->foto ? asset('storage/' . $room->foto) : 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80' }}"
-                            alt="{{ $room->nama }}"
-                        >
-                        <div class="room-body">
-                            <div class="room-top">
-                                <span class="room-code">{{ $room->kode_kamar }}</span>
-                                <span class="room-badge {{ $room->status }}">
-                                    @if ($room->status === 'tersedia')
-                                        Tersedia
-                                    @elseif ($room->status === 'terisi')
-                                        Terisi
-                                    @else
-                                        Belum dikonfirmasi
-                                    @endif
-                                </span>
-                            </div>
-                            <h3 class="room-title">{{ $room->nama }}</h3>
-                            <p class="room-loc">{{ $room->lokasi }}</p>
-                            <div class="room-footer">
-                                <div class="room-price">
-                                    Rp {{ number_format($room->harga, 0, ',', '.') }} <span>/bulan</span>
-                                </div>
-                                <a href="{{ url('/kamar') }}" class="room-link">Detail &rarr;</a>
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </section>
-    @endif
 
     <!-- FEATURES -->
     <section class="section features" id="fasilitas">

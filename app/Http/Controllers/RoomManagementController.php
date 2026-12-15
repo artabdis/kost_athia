@@ -16,7 +16,11 @@ class RoomManagementController extends Controller
         $this->authorizeAdmin($request);
 
         return view('admin.rooms.index', [
-            'rooms' => Room::query()->withCount('bookings')->orderBy('kode_kamar')->paginate(15),
+            'rooms' => Room::query()
+                ->with('activeBookings:id,room_id,status')
+                ->withCount('bookings')
+                ->orderBy('kode_kamar')
+                ->paginate(15),
         ]);
     }
 

@@ -20,4 +20,26 @@ class Room extends Model
     {
         return $this->hasMany(Booking::class);
     }
+
+    public function activeBookings(): HasMany
+    {
+        return $this->bookings()->active();
+    }
+
+    public function displayStatus(): string
+    {
+        if ($this->status !== 'tersedia') {
+            return $this->status;
+        }
+
+        $bookings = $this->relationLoaded('activeBookings')
+            ? $this->activeBookings
+            : $this->activeBookings()->get(['id', 'room_id', 'status']);
+
+        if ($bookings->contains('status', 'approved')) {
+            return 'terisi';
+        }
+
+        return $bookings->isNotEmpty() ? 'sedang_dipesan' : $this->status;
+    }
 }

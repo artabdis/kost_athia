@@ -26,9 +26,7 @@ class RoomsController extends Controller
     public function index()
     {
         $kamar = Room::query()
-            ->withExists([
-                'bookings as has_active_booking' => fn ($query) => $query->active(),
-            ])
+            ->with('activeBookings:id,room_id,status')
             ->orderBy('kode_kamar')
             ->get();
 
@@ -40,9 +38,10 @@ class RoomsController extends Controller
     /* Menampilkan detail kamar berdasarkan ID atau kode kamar*/
     public function show(string $id): View
     {
+        $rooms = Room::query()->with('activeBookings:id,room_id,status');
         $room = ctype_digit($id)
-            ? Room::query()->find($id)
-            : Room::query()->where('kode_kamar', strtoupper($id))->first();
+            ? $rooms->find($id)
+            : $rooms->where('kode_kamar', strtoupper($id))->first();
 
         if (! $room) {
             abort(404);
@@ -53,6 +52,7 @@ class RoomsController extends Controller
         return view('detail-kamar', [
             'kamar' => $room,
             'image' => $images[$room->kode_kamar] ?? null,
+            'roomStatus' => $room->displayStatus(),
             'bookingEnabled' => app(RoomBookingService::class)->isAvailable($room),
         ]);
     }
@@ -61,6 +61,7 @@ class RoomsController extends Controller
     public function showVip(): View
     {
         $room = Room::query()
+            ->with('activeBookings:id,room_id,status')
             ->where('kode_kamar', 'VIP')
             ->first();
 
@@ -69,6 +70,7 @@ class RoomsController extends Controller
         return view('detail-vip', [
             'room' => $room,
             'image' => $images['VIP'],
+            'roomStatus' => $room?->displayStatus(),
             'bookingEnabled' => $room && app(RoomBookingService::class)->isAvailable($room),
         ]);
     }
