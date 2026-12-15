@@ -81,7 +81,6 @@
                 <h1>Data Penghuni</h1>
                 <p class="subtitle">Kelola akun penghuni, status pembayaran, dan data akun.</p>
             </div>
-            
         </div>
 
         <?php if(session('success')): ?>
@@ -143,8 +142,7 @@
                                 </span>
                                 <div class="row-actions">
                                     <a class="button secondary" href="<?php echo e(route('admin.residents.edit', $resident)); ?>">Edit</a>
-                                    <form action="<?php echo e(route('admin.residents.destroy', $resident)); ?>" method="POST"
-                                          onsubmit="return confirm('Hapus akun penghuni <?php echo e($resident->name); ?>? Akun dengan booking atau tagihan tidak dapat dihapus.')">
+                                    <form action="<?php echo e(route('admin.residents.destroy', $resident)); ?>" method="POST" class="form-delete-resident">
                                         <?php echo csrf_field(); ?>
                                         <?php echo method_field('DELETE'); ?>
                                         <button class="button danger" type="submit">Hapus</button>
@@ -161,6 +159,29 @@
         </section>
         <p class="subtitle">Penghuni yang memiliki riwayat booking atau tagihan tidak dapat dihapus agar riwayat transaksi tetap tersimpan.</p>
     </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.querySelectorAll('.form-delete-resident').forEach(function (form) {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Konfirmasi Hapus',
+                    text: 'Akun ini akan dihapus, akun yang memiliki tagihan dan booking tidak dapat dihapus',
+                    showCancelButton: true,
+                    confirmButtonText: 'Iya',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#a65e50',
+                    cancelButtonColor: '#77766d'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+        });
+    </script>
 </body>
-</html>
-<?php /**PATH C:\laragon\www\kost_athia\resources\views/admin/residents/index.blade.php ENDPATH**/ ?>
+</html><?php /**PATH C:\laragon\www\kost_athia\resources\views/admin/residents/index.blade.php ENDPATH**/ ?>
