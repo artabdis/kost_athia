@@ -36,24 +36,21 @@ class KeluhanController extends Controller
             ],
 
             'foto' => [
-                'nullable',
+                'required',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
                 'max:5120',
             ],
         ], [
-            'isi_keluhan.required' => 'Keluhan wajib diisi.',
-            'isi_keluhan.max' => 'Keluhan maksimal 2000 karakter.',
+            'isi_keluhan.required' => 'Deskripsi keluhan wajib diisi.',
+            'isi_keluhan.max' => 'Deskripsi keluhan maksimal 2000 karakter.',
+            'foto.required' => 'Foto keluhan wajib diunggah.',
             'foto.image' => 'File harus berupa gambar.',
             'foto.mimes' => 'Foto harus berformat JPG, JPEG, PNG, atau WEBP.',
             'foto.max' => 'Ukuran foto maksimal 5 MB.',
         ]);
 
-        $fotoPath = null;
-
-        if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('keluhan-fotos', 'public');
-        }
+        $fotoPath = $request->file('foto')->store('keluhan-fotos', 'public');
 
         Keluhan::create([
             'user_id' => Auth::id(),
@@ -64,7 +61,7 @@ class KeluhanController extends Controller
 
         return redirect()
             ->route('keluhan.index')
-            ->with('success', 'Keluhan berhasil dikirim.');
+            ->with('success', 'Keluhan berhasil dikirim dengan status Menunggu.');
     }
 
     // ADMIN - LIHAT SEMUA KELUHAN
@@ -93,10 +90,15 @@ class KeluhanController extends Controller
                 ]);
         }
 
+        // Tentukan status tujuan yang diperbolehkan berdasarkan status saat ini
+        $allowedStatuses = $keluhan->status === 'diproses'
+            ? ['diproses', 'selesai']
+            : ['menunggu', 'diproses', 'selesai'];
+
         $validated = $request->validate([
             'status' => [
                 'required',
-                'in:menunggu,diproses,selesai',
+                'in:' . implode(',', $allowedStatuses),
             ],
 
             'tanggapan' => [
@@ -104,15 +106,21 @@ class KeluhanController extends Controller
                 'string',
                 'max:2000',
             ],
+        ], [
+            'status.in' => 'Status keluhan tidak dapat dikembalikan ke tahap sebelumnya.',
         ]);
 
-        $updated = DB::transaction(function () use ($keluhan, $validated): bool {
+        $result = DB::transaction(function () use ($keluhan, $validated): string {
             $lockedKeluhan = Keluhan::query()
                 ->lockForUpdate()
                 ->findOrFail($keluhan->id);
 
             if ($lockedKeluhan->status === 'selesai') {
-                return false;
+                return 'locked_selesai';
+            }
+
+            if ($lockedKeluhan->status === 'diproses' && $validated['status'] === 'menunggu') {
+                return 'locked_diproses';
             }
 
             $lockedKeluhan->update([
@@ -120,14 +128,22 @@ class KeluhanController extends Controller
                 'tanggapan' => $validated['tanggapan'] ?? null,
             ]);
 
-            return true;
+            return 'ok';
         });
 
-        if (! $updated) {
+        if ($result === 'locked_selesai') {
             return redirect()
                 ->route('admin.keluhan.index')
                 ->withErrors([
                     'status' => 'Keluhan yang sudah selesai tidak dapat diubah kembali.',
+                ]);
+        }
+
+        if ($result === 'locked_diproses') {
+            return redirect()
+                ->route('admin.keluhan.index')
+                ->withErrors([
+                    'status' => 'Keluhan yang sudah diproses tidak dapat dikembalikan ke Menunggu.',
                 ]);
         }
 

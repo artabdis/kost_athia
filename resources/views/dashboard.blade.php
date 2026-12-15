@@ -754,7 +754,7 @@
 
                     <a class="nav-link" href="{{ route('admin.keluhan.index') }}">
                         <span class="nav-icon" aria-hidden="true">⚠</span>
-                        Keluhan
+                        Kelola Keluhan
                     </a>
                 @else
                     <a class="nav-link active" href="#overview">

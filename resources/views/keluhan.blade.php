@@ -348,7 +348,7 @@
 
         @if ($errors->any())
             <div class="alert alert-error">
-                <strong>Terjadi kesalahan:</strong>
+                <strong>Data tidak valid:</strong>
 
                 <ul class="error-list">
                     @foreach ($errors->all() as $error)
@@ -370,7 +370,8 @@
                 <form
                     action="{{ route('keluhan.store') }}"
                     method="POST"
-                    enctype="multipart/form-data">
+                    enctype="multipart/form-data"
+                    novalidate>
 
                     @csrf
 
@@ -397,10 +398,11 @@
                             type="file"
                             name="foto"
                             class="file-input"
-                            accept=".jpg,.jpeg,.png,.webp">
+                            accept=".jpg,.jpeg,.png,.webp"
+                            required>
 
                         <span class="form-help">
-                            Foto bersifat opsional. Format JPG, JPEG, PNG, atau WEBP. Maksimal 5 MB.
+                            Foto wajib dilampirkan. Format JPG, JPEG, PNG, atau WEBP. Maksimal 5 MB.
                         </span>
 
                     </div>
@@ -583,9 +585,9 @@
                                         </p>
                                     </div>
                                 @else
-                                    {{-- <p class="date">
+                                    <p class="date">
                                         Keluhan ini telah ditandai selesai dan statusnya tidak dapat diubah kembali.
-                                    </p> --}}
+                                    </p>
                                 @endif
 
                             @else
@@ -606,21 +608,23 @@
 
                                         <select name="status" required>
 
-                                            <option
-                                                value="menunggu"
-                                                {{ $keluhan->status === 'menunggu' ? 'selected' : '' }}>
-                                                Menunggu
-                                            </option>
+                                            @if ($keluhan->status === 'menunggu')
+                                                <option
+                                                    value="menunggu"
+                                                    {{ old('status', $keluhan->status) === 'menunggu' ? 'selected' : '' }}>
+                                                    Menunggu
+                                                </option>
+                                            @endif
 
                                             <option
                                                 value="diproses"
-                                                {{ $keluhan->status === 'diproses' ? 'selected' : '' }}>
+                                                {{ old('status', $keluhan->status) === 'diproses' ? 'selected' : '' }}>
                                                 Diproses
                                             </option>
 
                                             <option
                                                 value="selesai"
-                                                {{ $keluhan->status === 'selesai' ? 'selected' : '' }}>
+                                                {{ old('status', $keluhan->status) === 'selesai' ? 'selected' : '' }}>
                                                 Selesai
                                             </option>
 
@@ -667,6 +671,31 @@
         @endif
 
     </main>
+
+    {{-- POP-UP SWEETALERT2 --}}
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @if (session('success'))
+        <script>
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil Dikirim',
+                text: @json(session('success')),
+                confirmButtonColor: '#2563eb'
+            });
+        </script>
+    @endif
+
+    @if ($errors->any())
+        <script>
+            Swal.fire({
+                icon: 'error',
+                title: 'Data Tidak Valid',
+                html: `{!! '<ul style="text-align:left; margin: 0 0 0 18px;">' . implode('', array_map(fn($e) => '<li>' . e($e) . '</li>', $errors->all())) . '</ul>' !!}`,
+                confirmButtonColor: '#2563eb'
+            });
+        </script>
+    @endif
 
 </body>
 
