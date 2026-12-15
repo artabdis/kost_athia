@@ -779,7 +779,7 @@
 
                     <a class="nav-link" href="{{ route('profil') }}">
                         <span class="nav-icon" aria-hidden="true">♙</span>
-                        Profil Saya
+                        Profil 
                     </a>
 
                 @endif

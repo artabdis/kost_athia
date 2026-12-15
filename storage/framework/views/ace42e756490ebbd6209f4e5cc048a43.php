@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Profil Saya - Kost Athia</title>
+    <title>Profil - Kost Athia</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -524,7 +524,7 @@
 
                 <a class="nav-link active" href="<?php echo e(url('/profil')); ?>">
                     <span class="nav-icon" aria-hidden="true">♙</span>
-                    Profil Saya
+                    Profil
                 </a>
 
                 <form class="mobile-logout" action="<?php echo e(route('logout')); ?>" method="POST">
@@ -629,7 +629,7 @@
                         </div>
 
                         <div class="profile-actions">
-                            <button class="button" type="submit">Simpan perubahan</button>
+                            <button class="button" type="submit">Simpan</button>
                             <a class="button secondary" href="<?php echo e(route('dashboard')); ?>">Batal</a>
                         </div>
                     </form>
@@ -650,7 +650,32 @@
 
     </div>
 
+    <script>
+        document.getElementById('profile-photo').addEventListener('change', function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const profileCard = document.querySelector('.profile-card');
+                let photoEl = profileCard.querySelector('.profile-photo');
+                const avatarEl = profileCard.querySelector('.avatar');
+
+                if (avatarEl) {
+                    photoEl = document.createElement('img');
+                    photoEl.className = 'profile-photo';
+                    photoEl.alt = 'Pratinjau foto profil';
+                    avatarEl.replaceWith(photoEl);
+                }
+
+                if (photoEl) {
+                    photoEl.src = e.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    </script>
+
 </body>
 
-</html>
-<?php /**PATH C:\laragon\www\kost_athia\resources\views/profil.blade.php ENDPATH**/ ?>
+</html><?php /**PATH C:\laragon\www\kost_athia\resources\views/profil.blade.php ENDPATH**/ ?>
