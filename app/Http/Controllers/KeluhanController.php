@@ -13,10 +13,17 @@ class KeluhanController extends Controller
     // PENGHUNI - LIHAT KELUHAN
     public function index()
     {
-        abort_unless(Auth::user()->role === 'user', 403);
+        $user = Auth::user();
+        abort_unless($user->role === 'user', 403);
+
+        if (! $user->isApprovedResident()) {
+            return redirect()
+                ->route('payment.show')
+                ->with('info', 'Silakan selesaikan pembayaran sebelum mengakses keluhan.');
+        }
 
         $keluhans = Keluhan::query()
-            ->where('user_id', Auth::id())
+            ->where('user_id', $user->id)
             ->latest()
             ->get();
 
@@ -26,7 +33,14 @@ class KeluhanController extends Controller
     // PENGHUNI - KIRIM KELUHAN
     public function store(Request $request): RedirectResponse
     {
-        abort_unless(Auth::user()->role === 'user', 403);
+        $user = Auth::user();
+        abort_unless($user->role === 'user', 403);
+
+        if (! $user->isApprovedResident()) {
+            return redirect()
+                ->route('payment.show')
+                ->with('info', 'Silakan selesaikan pembayaran sebelum mengirim keluhan.');
+        }
 
         $validated = $request->validate([
             'isi_keluhan' => [
@@ -53,7 +67,7 @@ class KeluhanController extends Controller
         $fotoPath = $request->file('foto')->store('keluhan-fotos', 'public');
 
         Keluhan::create([
-            'user_id' => Auth::id(),
+            'user_id' => $user->id,
             'isi_keluhan' => $validated['isi_keluhan'],
             'foto' => $fotoPath,
             'status' => 'menunggu',

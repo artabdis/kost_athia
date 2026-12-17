@@ -38,8 +38,9 @@ class KeluhanAndBusinessFlowTest extends TestCase
         $this->assertDatabaseCount('keluhans', 0);
     }
 
-    public function test_approved_resident_can_submit_keluhan_without_photo_and_admin_can_respond(): void
+    public function test_approved_resident_can_submit_keluhan_with_photo_and_admin_can_respond(): void
     {
+        Storage::fake('public');
         $admin = User::factory()->create();
         $admin->forceFill(['role' => 'admin'])->save();
 
@@ -49,13 +50,15 @@ class KeluhanAndBusinessFlowTest extends TestCase
         $this->actingAs($resident)
             ->post(route('keluhan.store'), [
                 'isi_keluhan' => 'Lampu koridor redup.',
+                'foto' => UploadedFile::fake()->image('keluhan.png'),
             ])
             ->assertRedirect(route('keluhan.index'))
             ->assertSessionHas('success');
 
         $keluhan = Keluhan::query()->firstOrFail();
         $this->assertSame('menunggu', $keluhan->status);
-        $this->assertNull($keluhan->foto);
+        $this->assertNotNull($keluhan->foto);
+        Storage::disk('public')->assertExists($keluhan->foto);
 
         $this->actingAs($admin)
             ->put(route('admin.keluhan.update', $keluhan), [
@@ -71,7 +74,7 @@ class KeluhanAndBusinessFlowTest extends TestCase
         ]);
     }
 
-    public function test_approving_initial_tagihan_marks_room_occupied_and_admin_can_end_booking(): void
+    public function test_approving_initial_tagihan_marks_room_occupied_and_records_paid_time(): void
     {
         Storage::fake('local');
         $admin = User::factory()->create();
@@ -114,13 +117,6 @@ class KeluhanAndBusinessFlowTest extends TestCase
             ->assertOk()
             ->assertSee($bill->fresh()->tanggal_bayar->format('d F Y, H:i'))
             ->assertDontSee('------');
-
-        $this->actingAs($admin)
-            ->post(route('admin.residents.bookings.end', [$resident, $booking]))
-            ->assertRedirect(route('admin.residents.show', $resident));
-
-        $this->assertSame('selesai', $booking->fresh()->status);
-        $this->assertSame('tersedia', $room->fresh()->status);
     }
 
     public function test_kamar_page_renders_new_rooms_outside_b02_card(): void

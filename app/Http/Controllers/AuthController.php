@@ -180,7 +180,13 @@ class AuthController extends Controller
 
                     'pendingPayments' => Tagihan::query()
                         ->where('status', 'menunggu_verifikasi')
-                        ->count(),
+                        ->count()
+                        + User::query()
+                            ->where('role', 'user')
+                            ->where('payment_status', 'submitted')
+                            ->whereNotNull('payment_proof')
+                            ->whereDoesntHave('tagihans')
+                            ->count(),
                 ],
             ]);
         }

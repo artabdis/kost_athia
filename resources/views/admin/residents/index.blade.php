@@ -81,6 +81,9 @@
                 <h1>Data Penghuni</h1>
                 <p class="subtitle">Kelola akun penghuni, status pembayaran, dan data akun.</p>
             </div>
+            <div class="actions">
+                <a class="button secondary" href="{{ route('admin.residents.create') }}">Tambah Penghuni</a>
+            </div>
         </div>
 
         @if (session('success'))
@@ -139,6 +142,7 @@
                                     {{ $statusLabels[$resident->payment_status] ?? ucfirst($resident->payment_status) }}
                                 </span>
                                 <div class="row-actions">
+                                    <a class="button secondary" href="{{ route('admin.residents.show', $resident) }}">Detail</a>
                                     <a class="button secondary" href="{{ route('admin.residents.edit', $resident) }}">Edit</a>
                                     <form action="{{ route('admin.residents.destroy', $resident) }}" method="POST" class="form-delete-resident">
                                         @csrf
@@ -155,7 +159,7 @@
                 @endif
             @endif
         </section>
-        <p class="subtitle">Penghuni yang memiliki riwayat booking atau tagihan tidak dapat dihapus agar riwayat transaksi tetap tersimpan.</p>
+        <p class="subtitle">Menghapus penghuni juga menghapus data booking, tagihan, dan keluhan. Kamar yang tidak lagi memiliki booking aktif akan tersedia kembali.</p>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -167,7 +171,7 @@
                 Swal.fire({
                     icon: 'warning',
                     title: 'Konfirmasi Hapus',
-                    text: 'Akun ini akan dihapus, akun yang memiliki tagihan dan booking tidak dapat dihapus',
+                    text: 'Akun dan data terkait akan dihapus. Kamar yang tidak digunakan penghuni lain akan tersedia kembali.',
                     showCancelButton: true,
                     confirmButtonText: 'Iya',
                     cancelButtonText: 'Batal',

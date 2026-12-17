@@ -139,7 +139,7 @@
                 @endif
             @endif
         </section>
-        <p class="subtitle" style="margin-top:14px;">Skema saat ini tidak memiliki kolom foto, fasilitas, tipe, atau deskripsi; data tersebut tidak dimasukkan atau ditampilkan sebagai informasi kamar.</p>
+        <p class="subtitle" style="margin-top:14px;">Foto kamar tersimpan untuk katalog. Fasilitas, tipe, dan deskripsi belum dikelola sebagai data kamar.</p>
     </main>
 </body>
 </html>

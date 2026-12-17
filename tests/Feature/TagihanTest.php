@@ -33,7 +33,7 @@ class TagihanTest extends TestCase
             'jenis_pembayaran' => 'Sewa Kamar',
             'periode' => '2026-10',
             'nominal' => 1250000,
-            'jatuh_tempo' => '2026-10-10',
+            'jatuh_tempo' => today()->addDays(10)->toDateString(),
         ])
             ->assertRedirect(route('dashboard'))
             ->assertSessionHas('success');
@@ -114,7 +114,7 @@ class TagihanTest extends TestCase
                 'jenis_pembayaran' => 'Sewa Kamar',
                 'periode' => '2026-10',
                 'nominal' => 1250000,
-                'jatuh_tempo' => '2026-10-10',
+                'jatuh_tempo' => today()->addDays(10)->toDateString(),
             ])
             ->assertSessionHasErrors('periode');
 
@@ -330,14 +330,14 @@ class TagihanTest extends TestCase
                 'room_id' => $room->id,
                 'periode' => 'Oktober 2026',
                 'nominal' => $room->harga,
-                'jatuh_tempo' => '2026-10-10',
+                'jatuh_tempo' => '2026-11-10',
                 'status' => 'belum_bayar',
             ]);
             $this->get(route('tagihan.show', $bill))
                 ->assertOk()
                 ->assertSee('Oktober 2026')
                 ->assertSee('1.250.000')
-                ->assertSee('Upload Bukti Baru');
+                ->assertSee('Upload Bukti Pembayaran');
 
             $this->post(route('tagihan.bayar', $bill), [
                 'bukti_pembayaran' => UploadedFile::fake()->image('initial-proof.png')->size(100),
@@ -349,7 +349,7 @@ class TagihanTest extends TestCase
                 'id' => $bill->id,
                 'status' => 'menunggu_verifikasi',
             ]);
-            $this->assertSame('2026-10-10', $bill->jatuh_tempo->toDateString());
+            $this->assertSame('2026-11-10', $bill->jatuh_tempo->toDateString());
         } finally {
             Carbon::setTestNow();
         }
@@ -455,7 +455,7 @@ class TagihanTest extends TestCase
             ->assertRedirect(route('tagihan.show', $bill));
 
         $this->assertSame('pending', $resident->fresh()->payment_status);
-        $this->assertNull($resident->fresh()->payment_proof);
+        $this->assertSame('registration-proof.png', $resident->fresh()->payment_proof);
         $this->assertSame('belum_bayar', $bill->fresh()->status);
     }
 

@@ -407,7 +407,7 @@
                 <!-- GAMBAR KAMAR VIP -->
                 <img
                     class="detail-image"
-                    src="{{ asset('images/vip.jpg') }}"
+                    src="{{ $image ?? asset('images/vip.jpg') }}"
                     alt="Kamar VIP Kost Athia"
                 >
 

@@ -138,8 +138,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/admin/tagihan/{tagihan}/verify', [TagihanController::class, 'verify'])
         ->name('admin.tagihan.verify');
 });
-// KELUHA
-
+// KELUHAN
+Route::middleware('auth')->group(function () {
     Route::get('/keluhan', [KeluhanController::class, 'index'])
         ->name('keluhan.index');
 
@@ -153,6 +153,7 @@ Route::middleware('auth')->group(function () {
     // Admin mengubah status dan memberikan tanggapan
     Route::put('/admin/keluhan/{keluhan}', [KeluhanController::class, 'update'])
         ->name('admin.keluhan.update');
+});
 
 
 // KAMAR

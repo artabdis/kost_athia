@@ -72,6 +72,11 @@ class RoomBookingService
 
         $month = Carbon::now()->startOfMonth();
         $period = $month->copy()->locale('id')->translatedFormat('F Y');
+        $dueDate = $month->copy()->day($dueDay);
+
+        if ($dueDate->lt(Carbon::today())) {
+            $dueDate->addMonth();
+        }
 
         if (Tagihan::query()
             ->where('user_id', $user->id)
@@ -87,7 +92,7 @@ class RoomBookingService
             'jenis_pembayaran' => 'Sewa Kamar',
             'periode' => $period,
             'nominal' => $room->harga,
-            'jatuh_tempo' => $month->copy()->day($dueDay)->toDateString(),
+            'jatuh_tempo' => $dueDate->toDateString(),
             'status' => 'belum_bayar',
         ]);
     }

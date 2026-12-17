@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Room;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -106,13 +108,35 @@ class ResidentManagementController extends Controller
                 ->with('error', 'Akun admin yang sedang digunakan tidak dapat dihapus dari Data Penghuni.');
         }
 
-        if ($resident->bookings()->exists() || $resident->tagihans()->exists()) {
-            return redirect()
-                ->route('admin.residents.index')
-                ->with('error', 'Penghuni tidak dapat dihapus karena masih memiliki riwayat booking atau tagihan.');
-        }
+        DB::transaction(function () use ($resident): void {
+            $lockedResident = User::query()
+                ->lockForUpdate()
+                ->findOrFail($resident->id);
 
-        $resident->delete();
+            $roomIds = $lockedResident->bookings()
+                ->select('room_id')
+                ->distinct()
+                ->orderBy('room_id')
+                ->pluck('room_id');
+
+            $rooms = Room::query()
+                ->whereIn('id', $roomIds)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            DB::table('sessions')
+                ->where('user_id', $lockedResident->id)
+                ->delete();
+
+            $lockedResident->delete();
+
+            foreach ($rooms as $room) {
+                if (! $room->activeBookings()->exists()) {
+                    $room->update(['status' => 'tersedia']);
+                }
+            }
+        });
 
         return redirect()
             ->route('admin.residents.index')

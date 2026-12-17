@@ -389,6 +389,13 @@
 
                 </div>
 
+                @if ($tagihan->tanggal_bayar)
+                    <div class="detail">
+                        <span class="label">Tanggal Pembayaran</span>
+                        <span class="value">{{ $tagihan->tanggal_bayar->format('d F Y, H:i') }}</span>
+                    </div>
+                @endif
+
                 <div class="detail">
 
                     <span class="label">

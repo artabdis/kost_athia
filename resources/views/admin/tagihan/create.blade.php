@@ -97,10 +97,6 @@
 
                     <div class="grid">
                         <div>
-                            <label for="periode">Periode</label>
-                            <input id="periode" name="periode" type="month" value="{{ old('periode') }}" required>
-                        </div>
-                        <div>
                             <label for="nominal">Nominal (Rp)</label>
                             <input id="nominal" name="nominal" type="number" min="1" step="1" value="{{ old('nominal') }}" required>
                         </div>

@@ -904,6 +904,87 @@
                             </div>
                         </div>
 
+                        <div class="panel" id="initial-payments" style="margin-bottom:16px;">
+                            <!-- <div class="panel-body" style="border-bottom:1px solid var(--line);">
+                                <h3 style="margin:0; font-size:14px; font-weight:700;">Verifikasi Pembayaran Awal</h3>
+                            </div>-->
+
+                            @if ($payments->isEmpty())
+                                
+                            @else 
+                                <div class="table-wrap">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>Penghuni</th>
+                                                <th>Status</th>
+                                                <th>Catatan Admin</th>
+                                                <th>Bukti</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($payments as $payment)
+                                                <tr>
+                                                    <td>
+                                                        <strong>{{ $payment->name }}</strong>
+                                                        <br>
+                                                        <span class="muted">{{ $payment->email }}</span>
+                                                    </td>
+                                                    <td>
+                                                        @if ($payment->payment_status === 'approved')
+                                                            <span class="badge approved">Disetujui</span>
+                                                        @elseif ($payment->payment_status === 'rejected')
+                                                            <span class="badge rejected">Ditolak</span>
+                                                        @elseif ($payment->payment_status === 'submitted')
+                                                            <span class="badge waiting">Menunggu verifikasi</span>
+                                                        @else
+                                                            <span class="badge neutral">Belum mengunggah</span>
+                                                        @endif
+                                                    </td>
+                                                    <td>{{ $payment->payment_note ?: '—' }}</td>
+                                                    <td>
+                                                        @if ($payment->payment_proof)
+                                                            <a class="button secondary small"
+                                                                href="{{ route('admin.payment.proof', $payment) }}"
+                                                                target="_blank"
+                                                                rel="noopener">
+                                                                Lihat Bukti
+                                                            </a>
+                                                        @else
+                                                            <span class="muted">Belum mengunggah</span>
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        @if ($payment->payment_status === 'submitted' && $payment->payment_proof)
+                                                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                                                <form action="{{ route('admin.payment.verify', $payment) }}" method="POST">
+                                                                    @csrf
+                                                                    <input type="hidden" name="status" value="approved">
+                                                                    <button class="button small" type="submit">Setujui</button>
+                                                                </form>
+                                                                <form action="{{ route('admin.payment.verify', $payment) }}" method="POST">
+                                                                    @csrf
+                                                                    <input type="hidden" name="status" value="rejected">
+                                                                    <input name="note" required maxlength="1000" placeholder="Alasan penolakan"
+                                                                        aria-label="Alasan penolakan untuk {{ $payment->name }}">
+                                                                    <button class="button danger small" type="submit">Tolak</button>
+                                                                </form>
+                                                            </div>
+                                                        @elseif (in_array($payment->payment_status, ['approved', 'rejected'], true))
+                                                            <span class="muted">Sudah diproses</span>
+                                                        @else
+                                                            <span class="muted">Menunggu bukti pembayaran</span>
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @endif
+                        </div>
+
                         <div class="panel" id="resident-bills">
                             <div class="panel-body" style="border-bottom:1px solid var(--line);">
                                 <div style="display:flex; align-items:center; justify-content:space-between; gap:15px; flex-wrap:wrap;">
@@ -1081,9 +1162,9 @@
                                 <h2>Data kamar</h2>
                                 <p>Informasi kamar yang tersimpan di database Kost Athia.</p>
                             </div>
-                            {{-- <a class="button secondary" href="{{ route('admin.rooms.index') }}">
+                            <!-- <a class="button secondary" href="{{ route('admin.rooms.index') }}">
                                 Kelola Data Kamar
-                            </a> --}}
+                            </a> -->
                         </div>
 
                         <div class="panel">
@@ -1137,9 +1218,9 @@
                                 <h2>Data penghuni</h2>
                                 <p>Akun dengan role user; status pembayaran ditampilkan sebagai status verifikasi yang tersedia.</p>
                             </div>
-                            {{-- <a class="button secondary" href="{{ route('admin.residents.index') }}">
+                            <!-- <a class="button secondary" href="{{ route('admin.residents.index') }}">
                                 Kelola Data Penghuni
-                            </a> --}}
+                            </a> -->
                         </div>
 
                         <div class="panel">

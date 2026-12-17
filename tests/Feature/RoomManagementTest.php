@@ -6,6 +6,8 @@ use App\Models\Booking;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class RoomManagementTest extends TestCase
@@ -14,6 +16,7 @@ class RoomManagementTest extends TestCase
 
     public function test_admin_can_create_update_and_delete_a_room_without_bookings(): void
     {
+        Storage::fake('public');
         $admin = User::factory()->create();
         $admin->forceFill(['role' => 'admin'])->save();
 
@@ -24,6 +27,7 @@ class RoomManagementTest extends TestCase
                 'lokasi' => 'Lantai 3',
                 'harga' => 1250000,
                 'status' => 'tersedia',
+                'foto' => UploadedFile::fake()->image('room.jpg'),
             ])
             ->assertRedirect(route('admin.rooms.index'));
 
@@ -78,6 +82,7 @@ class RoomManagementTest extends TestCase
 
     public function test_create_and_update_validate_unique_codes_and_nonnegative_prices(): void
     {
+        Storage::fake('public');
         $admin = User::factory()->create();
         $admin->forceFill(['role' => 'admin'])->save();
         $room = Room::create([
@@ -96,6 +101,7 @@ class RoomManagementTest extends TestCase
                 'lokasi' => 'Lantai 3',
                 'harga' => 1000000,
                 'status' => 'tersedia',
+                'foto' => UploadedFile::fake()->image('duplicate.jpg'),
             ])
             ->assertSessionHasErrors('kode_kamar');
 
@@ -106,6 +112,7 @@ class RoomManagementTest extends TestCase
                 'lokasi' => 'Lantai 3',
                 'harga' => -1,
                 'status' => 'tersedia',
+                'foto' => UploadedFile::fake()->image('negative-price.jpg'),
             ])
             ->assertSessionHasErrors('harga');
 
@@ -198,6 +205,33 @@ class RoomManagementTest extends TestCase
             'room_id' => $vip->id,
             'status' => 'pending',
         ]);
+    }
+
+    public function test_room_detail_pages_use_uploaded_photos_when_the_file_exists(): void
+    {
+        Storage::fake('public');
+        $photoPath = 'room-fotos/audit-room.jpg';
+        Storage::disk('public')->put($photoPath, 'image');
+
+        $room = Room::create([
+            'kode_kamar' => 'AUDIT-01',
+            'nama' => 'Kamar Audit',
+            'lokasi' => 'Lantai Uji',
+            'harga' => 850000,
+            'status' => 'tersedia',
+            'foto' => $photoPath,
+        ]);
+
+        $this->get(route('kamar.detail', $room))
+            ->assertOk()
+            ->assertSee(Storage::disk('public')->url($photoPath));
+
+        $vip = Room::query()->where('kode_kamar', 'VIP')->firstOrFail();
+        $vip->update(['foto' => $photoPath]);
+
+        $this->get(route('kamar.vip'))
+            ->assertOk()
+            ->assertSee(Storage::disk('public')->url($photoPath));
     }
 
     public function test_admin_can_view_paginated_room_list(): void

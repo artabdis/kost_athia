@@ -6,6 +6,7 @@ use App\Models\Room;
 use App\Services\RoomBookingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -51,7 +52,7 @@ class RoomsController extends Controller
 
         return view('detail-kamar', [
             'kamar' => $room,
-            'image' => $images[$room->kode_kamar] ?? null,
+            'image' => $this->roomImage($room, $images),
             'roomStatus' => $room->displayStatus(),
             'bookingEnabled' => app(RoomBookingService::class)->isAvailable($room),
         ]);
@@ -69,7 +70,9 @@ class RoomsController extends Controller
 
         return view('detail-vip', [
             'room' => $room,
-            'image' => $images['VIP'],
+            'image' => $room
+                ? $this->roomImage($room, $images)
+                : ($images['VIP'] ?? null),
             'roomStatus' => $room?->displayStatus(),
             'bookingEnabled' => $room && app(RoomBookingService::class)->isAvailable($room),
         ]);
@@ -141,5 +144,17 @@ class RoomsController extends Controller
         return redirect()
             ->route('payment.show')
             ->with('success', 'Booking kamar VIP berhasil disimpan.');
+    }
+
+    /**
+     * @param  array<string, string>  $images
+     */
+    private function roomImage(Room $room, array $images): ?string
+    {
+        if ($room->foto && Storage::disk('public')->exists($room->foto)) {
+            return Storage::disk('public')->url($room->foto);
+        }
+
+        return $images[$room->kode_kamar] ?? null;
     }
 }

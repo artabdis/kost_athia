@@ -394,7 +394,7 @@
             <a href="{{ url('/') }}">Beranda</a>
             <a href="{{ url('/kamar') }}" class="active">Kamar</a>
             <a href="{{ url('/#fasilitas') }}">Fasilitas</a>
-            <a href="{{ url('/#tentang') }}">Tentang</a>
+            <!-- <a href="{{ url('/#tentang') }}">Tentang</a> -->
             <a href="{{ url('/#kontak') }}">Kontak</a>
         </div>
 

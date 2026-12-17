@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Booking;
+use App\Models\Keluhan;
 use App\Models\Room;
+use App\Models\Tagihan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -69,24 +72,50 @@ class ResidentManagementTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_resident_with_booking_cannot_be_deleted(): void
+    public function test_admin_deletes_resident_data_and_releases_the_booked_room(): void
     {
         $admin = User::factory()->create();
         $admin->forceFill(['role' => 'admin'])->save();
         $resident = User::factory()->create();
         $room = Room::query()->firstOrFail();
+        $room->update(['status' => 'terisi']);
         $booking = Booking::create([
             'user_id' => $resident->id,
             'room_id' => $room->id,
             'status' => 'pending',
         ]);
+        $bill = Tagihan::create([
+            'user_id' => $resident->id,
+            'room_id' => $room->id,
+            'jenis_pembayaran' => 'Sewa Kamar',
+            'periode' => 'Desember 2026',
+            'nominal' => $room->harga,
+            'jatuh_tempo' => '2026-12-10',
+        ]);
+        $complaint = Keluhan::create([
+            'user_id' => $resident->id,
+            'isi_keluhan' => 'Keluhan uji',
+        ]);
+        DB::table('sessions')->insert([
+            'id' => 'resident-test-session',
+            'user_id' => $resident->id,
+            'payload' => '',
+            'last_activity' => time(),
+        ]);
 
         $this->actingAs($admin)
             ->delete(route('admin.residents.destroy', $resident))
             ->assertRedirect(route('admin.residents.index'))
-            ->assertSessionHas('error');
+            ->assertSessionHas('success');
 
-        $this->assertDatabaseHas('users', ['id' => $resident->id]);
-        $this->assertDatabaseHas('bookings', ['id' => $booking->id]);
+        $this->assertDatabaseMissing('users', ['id' => $resident->id]);
+        $this->assertDatabaseMissing('bookings', ['id' => $booking->id]);
+        $this->assertDatabaseMissing('tagihans', ['id' => $bill->id]);
+        $this->assertDatabaseMissing('keluhans', ['id' => $complaint->id]);
+        $this->assertDatabaseMissing('sessions', ['id' => 'resident-test-session']);
+        $this->assertDatabaseHas('rooms', [
+            'id' => $room->id,
+            'status' => 'tersedia',
+        ]);
     }
 }

@@ -93,6 +93,29 @@ class RoomBookingTest extends TestCase
         $this->assertDatabaseCount('tagihans', 1);
     }
 
+    public function test_initial_bill_uses_next_month_due_date_when_due_day_has_passed(): void
+    {
+        Carbon::setTestNow('2026-12-15 14:00:00');
+        config(['tagihan.tanggal_jatuh_tempo' => 10]);
+
+        try {
+            $user = User::factory()->create(['role' => 'user']);
+            $room = $this->makeRoom();
+
+            $this->actingAs($user)
+                ->post(route('kamar.booking', $room))
+                ->assertRedirect(route('payment.show'));
+
+            $this->assertDatabaseHas('tagihans', [
+                'user_id' => $user->id,
+                'room_id' => $room->id,
+                'jatuh_tempo' => '2027-01-10',
+            ]);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
     public function test_guest_booking_selection_is_saved_when_the_guest_registers(): void
     {
         User::factory()->create()->forceFill(['role' => 'admin'])->save();
@@ -130,7 +153,7 @@ class RoomBookingTest extends TestCase
                 'room_id' => $room->id,
                 'nominal' => $room->harga,
                 'periode' => 'Oktober 2026',
-                'jatuh_tempo' => '2026-10-10',
+                'jatuh_tempo' => '2026-11-10',
                 'status' => 'belum_bayar',
             ]);
             $this->get(route('tagihan.show', $bill))
@@ -138,7 +161,7 @@ class RoomBookingTest extends TestCase
                 ->assertSee('Kamar')
                 ->assertSee('Oktober 2026')
                 ->assertSee('1.000.000')
-                ->assertSee('Upload Bukti Baru');
+                ->assertSee('Upload Bukti Pembayaran');
 
             $this->post(route('logout'));
             $this->withSession(['booking_room_id' => $room->id])
@@ -146,7 +169,7 @@ class RoomBookingTest extends TestCase
                     'email' => 'booking@example.test',
                     'password' => 'password123',
                 ])
-                ->assertRedirect(route('tagihan.show', $bill));
+                ->assertRedirect(route('payment.show'));
 
             $this->assertDatabaseCount('bookings', 1);
             $this->assertDatabaseCount('tagihans', 1);

@@ -134,7 +134,7 @@
             <a href="#kontak">Kontak</a>
         </div>
         <div class="nav-buttons">
-            <a href="{{ route('login') }}" class="btn-login">Masuk</a>
+            <a href="{{ route('login') }}" class="btn-login">login</a>
         </div>
     </nav>
 
