@@ -630,7 +630,7 @@
 
                         <div class="profile-actions">
                             <button class="button" type="submit">Simpan</button>
-                            <a class="button secondary" href="<?php echo e(route('dashboard')); ?>">Batal</a>
+                            <a class="button secondary" href="<?php echo e(route('profil')); ?>">Batal</a>
                         </div>
                     </form>
 

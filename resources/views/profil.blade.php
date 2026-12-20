@@ -626,7 +626,7 @@
 
                         <div class="profile-actions">
                             <button class="button" type="submit">Simpan</button>
-                            <a class="button secondary" href="{{ route('dashboard') }}">Batal</a>
+                            <a class="button secondary" href="{{ route('profil') }}">Batal</a>
                         </div>
                     </form>
 
