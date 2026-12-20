@@ -81,6 +81,9 @@
                 <h1>Data Penghuni</h1>
                 <p class="subtitle">Kelola akun penghuni, status pembayaran, dan data akun.</p>
             </div>
+            <div class="actions">
+                <a class="button secondary" href="<?php echo e(route('admin.residents.create')); ?>">Tambah Penghuni</a>
+            </div>
         </div>
 
         <?php if(session('success')): ?>
@@ -141,6 +144,7 @@
 
                                 </span>
                                 <div class="row-actions">
+                                    <a class="button secondary" href="<?php echo e(route('admin.residents.show', $resident)); ?>">Detail</a>
                                     <a class="button secondary" href="<?php echo e(route('admin.residents.edit', $resident)); ?>">Edit</a>
                                     <form action="<?php echo e(route('admin.residents.destroy', $resident)); ?>" method="POST" class="form-delete-resident">
                                         <?php echo csrf_field(); ?>
@@ -157,7 +161,7 @@
                 <?php endif; ?>
             <?php endif; ?>
         </section>
-        <p class="subtitle">Penghuni yang memiliki riwayat booking atau tagihan tidak dapat dihapus agar riwayat transaksi tetap tersimpan.</p>
+        <p class="subtitle">Menghapus penghuni juga menghapus data booking, tagihan, dan keluhan. Kamar yang tidak lagi memiliki booking aktif akan tersedia kembali.</p>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -169,7 +173,7 @@
                 Swal.fire({
                     icon: 'warning',
                     title: 'Konfirmasi Hapus',
-                    text: 'Akun ini akan dihapus, akun yang memiliki tagihan dan booking tidak dapat dihapus',
+                    text: 'Akun dan data terkait akan dihapus. Kamar yang tidak digunakan penghuni lain akan tersedia kembali.',
                     showCancelButton: true,
                     confirmButtonText: 'Iya',
                     cancelButtonText: 'Batal',

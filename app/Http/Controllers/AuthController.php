@@ -152,6 +152,7 @@ class AuthController extends Controller
 
                 'residents' => User::query()
                     ->where('role', 'user')
+                    ->where('payment_status', 'approved')
                     ->latest()
                     ->take(10)
                     ->get(),
@@ -159,7 +160,9 @@ class AuthController extends Controller
                 'rooms' => Room::query()
                     ->with('activeBookings:id,room_id,status')
                     ->orderBy('kode_kamar')
-                    ->get(),
+                    ->get()
+                    ->reject(fn (Room $room): bool => $room->displayStatus() === 'sedang_dipesan')
+                    ->values(),
 
                 'tagihans' => Tagihan::query()
                     ->with(['user', 'room'])
