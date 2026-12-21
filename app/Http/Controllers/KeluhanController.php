@@ -75,7 +75,7 @@ class KeluhanController extends Controller
 
         return redirect()
             ->route('keluhan.index')
-            ->with('success', 'Keluhan berhasil dikirim dengan status Menunggu.');
+            ->with('success', 'Keluhan berhasil dikirim dan menunggu tindakan admin.');
     }
 
     // ADMIN - LIHAT SEMUA KELUHAN

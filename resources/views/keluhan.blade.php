@@ -586,7 +586,7 @@
                                     </div>
                                 @else
                                     <p class="date">
-                                        Keluhan ini telah ditandai selesai dan statusnya tidak dapat diubah kembali.
+                                        Keluhan ini telah ditandai selesai.
                                     </p>
                                 @endif
 
