@@ -142,7 +142,7 @@
                                     {{ $statusLabels[$resident->payment_status] ?? ucfirst($resident->payment_status) }}
                                 </span>
                                 <div class="row-actions">
-                                    <a class="button secondary" href="{{ route('admin.residents.show', $resident) }}">Detail</a>
+                                    <!-- <a class="button secondary" href="{{ route('admin.residents.show', $resident) }}">Detail</a> -->
                                     <a class="button secondary" href="{{ route('admin.residents.edit', $resident) }}">Edit</a>
                                     <form action="{{ route('admin.residents.destroy', $resident) }}" method="POST" class="form-delete-resident">
                                         @csrf
