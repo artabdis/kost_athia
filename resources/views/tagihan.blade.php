@@ -223,8 +223,8 @@
             Kost Athia
         </div>
 
-        <a href="{{ route('dashboard') }}" class="back">
-            ← Kembali ke Dashboard
+        <a href="{{ route('welcome') }}" class="back">
+            kembali ke landing page
         </a>
 
     </nav>
