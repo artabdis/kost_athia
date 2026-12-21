@@ -790,7 +790,7 @@
                     @csrf
                     <button class="nav-link" type="submit">
                         <span class="nav-icon" aria-hidden="true">↪</span>
-                        Keluar
+                        Logout
                     </button>
                 </form>
 
@@ -805,7 +805,7 @@
                 <form class="logout-form" action="{{ route('logout') }}" method="POST">
                     @csrf
                     <button class="logout-button" type="submit">
-                        Keluar dari akun
+                        Logout
                     </button>
                 </form>
             </div>
